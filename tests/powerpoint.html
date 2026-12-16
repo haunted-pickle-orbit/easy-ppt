@@ -5,6 +5,7 @@
 <p id="status">正在验证文字、备注、动物图层、图片、音频和页序……</p>
 <a hidden id="download" download="课件往返测试.pptx">下载测试文件，在放映模式点击扬声器试听</a>
 <script src="../vendor/jszip.min.js"></script>
+<script src="../src/external.js"></script>
 <script src="../src/powerpoint.js"></script>
 <script>
 'use strict';
@@ -139,9 +140,11 @@ async function roundTrip(video) {
   zip.file(third,(await zip.file(third).async('string')).replace('name="插图.png"','name="EasyPPT:animal:pony"'));
   zip.file('ppt/slides/slide2.xml',sound.replace(/settings="[^"]*"/,'settings="bad JSON"'));
   const external=await PPT.importDeck(await zip.generateAsync({type:'blob'}));
-  assert(external.slice(0,2).every(s=>!Object.hasOwn(s,'haoduDesign')),'扩展缺失或损坏不应读取为自制页面');
+  assert(external.slice(0,2).every(s=>s.haoduDesign.theme==='paper'&&s.haoduDesign.layout==='simple'&&
+    s.haoduDesign.design.art===false&&s.haoduDesign.design.background==='#FFFFFF'),
+    '扩展缺失或损坏应按外部页面重建，不能保留损坏的自制版式');
   assert(external[0].media.type==='audio' && external[1].body===slides[0].body,'普通课件导入失败');
-  assert(!external.warnings.length && !external[1].media && external[2].media?.position==='left','旧版背景、重命名动物或普通图片识别有误');
+  assert(external.warnings.length===1 && external.warnings[0].startsWith('外部 PPT') && !external[1].media && external[2].media?.position==='left','旧版背景、重命名动物或普通图片识别有误');
   return blob;
 }
 roundTrip().then(blob => {
