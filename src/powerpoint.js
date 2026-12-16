@@ -17,8 +17,8 @@
   const roles = ['title', 'subtitle', 'body'];
   const font = '微软雅黑';
   const fonts = [font, '楷体', '宋体', '黑体'];
-  const extraRole = /^extra([0-7])$/;
-  const mediaPosition = /^EasyPPT:(left|right|bottom)$/;
+  const extraRole = /^extra([0-9]|[12]\d|3[01])$/;
+  const mediaPosition = /^EasyPPT:(left|right|bottom)(?::media(\d+))?$/;
   const decoration = /^EasyPPT:(?:landscape|animal:[a-z0-9_-]+)$/i;
   const layouts = ['cover', 'activity', 'end', 'reading', 'columns', 'simple'];
   const designNS = 'urn:haodu:slide-design:v1';
@@ -81,7 +81,7 @@
           attr(ext, 'uri') !== designURI) continue;
       const theme = attr(marker, 'theme'), layout = attr(marker, 'layout');
       const raw = attr(marker, 'settings');
-      if (raw.length > 16384 || !/^[a-z][a-z0-9_-]{0,31}$/i.test(theme) || !layouts.includes(layout)) continue;
+      if (raw.length > 65536 || !/^[a-z][a-z0-9_-]{0,31}$/i.test(theme) || !layouts.includes(layout)) continue;
       try {
         const design = JSON.parse(raw);
         if (design && typeof design === 'object' && !Array.isArray(design)) return {theme, layout, design};
@@ -138,7 +138,7 @@
   function textBox(o, source) {
     const align = { left: 'l', center: 'ctr', right: 'r' }[o.align] || 'l';
     const points = Math.round(o.size * 75);
-    const line = Math.round(points * 1.35);
+    const line = Math.round(points * (o.line || 1.35));
     const props = `lang="zh-CN" sz="${points}" b="${o.bold ? 1 : 0}"`;
     const face = fonts.includes(o.font) ? o.font : font;
     const chars = `${solid(o.color)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/>`;
@@ -179,11 +179,12 @@
       `<p:spPr>${transform(o)}${rect}${noLine}</p:spPr></p:pic>`;
   }
 
-  function playback(type, id) {
+  function playback(tracks) {
+    if(!tracks.length)return '';
     return '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">' +
-      `<p:childTnLst><p:${type}><p:cMediaNode vol="85000"><p:cTn id="2" fill="hold" display="0">` +
+      '<p:childTnLst>' + tracks.map(({type,id},i)=>`<p:${type}><p:cMediaNode vol="85000"><p:cTn id="${i+2}" fill="hold" display="0">` +
       '<p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn>' +
-      `<p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl></p:cMediaNode></p:${type}></p:childTnLst>` +
+      `<p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl></p:cMediaNode></p:${type}>`).join('') + '</p:childTnLst>' +
       '</p:cTn></p:par></p:tnLst></p:timing>';
   }
 
@@ -310,7 +311,8 @@
       const n = i + 1;
       const refs = [['slideLayout','../slideLayouts/slideLayout1.xml'],['notesSlide',`../notesSlides/notesSlide${n}.xml`]];
       const link = (kind, target) => 'rId' + refs.push([kind, target]);
-      let shapes = '', timing = '', hasMedia = false;
+      let shapes = '', hasMedia = false;
+      const tracks=[];
       const scene = window.buildScene(slide, i, slides.length);
       for (const [k, o] of scene.entries()) {
         const id = k + 2;
@@ -321,7 +323,7 @@
           // PowerPoint lets users rename pictures. Retain the tag in the title as well.
           shapes += picture(o, id, 'EasyPPT:' + tag, link('image', image), null, tag);
         } else if (o.kind === 'media') {
-          const {file, name, type} = slide.media;
+          const {file, name, type, position} = window.Layers?.byRole(slide,o.role||'media')||slide.media;
           const ext = extOf(name || file.name);
           if (!mime(ext).startsWith(type + '/') || !file?.size || file.size > limits.media)
             throw Error(`第 ${n} 页的媒体格式无效或超过 60 MB。`);
@@ -329,8 +331,8 @@
           const isPic = type === 'image';
           const track = isPic ? null : {type, file:link(type, target), embed:link(mediaNS, target)};
           const poster = link('image', isPic ? target : pkg.graphic(posterArt(type, o)));
-          shapes += picture(o, id, name || file.name, poster, track, slide.media.position);
-          if (track) timing = playback(type, id);
+          shapes += picture(o, id, name || file.name, poster, track, (position||'right')+(o.role&&o.role!=='media'?':'+o.role:''));
+          if (track) tracks.push({type,id});
           hasMedia = true;
         } else {
           shapes += nativeShape(o, id, slide);
@@ -339,7 +341,7 @@
       if (slide.media && !hasMedia) throw Error(`第 ${n} 页没有给媒体留出位置，调整布局后再试。`);
       const path = `ppt/slides/slide${n}.xml`;
       const notes = `ppt/notesSlides/notesSlide${n}.xml`;
-      pkg.part(path, 'slide', `<p:sld ${namespaces}>${tree(shapes)}${inheritColors}${timing}${designExtension(slide)}</p:sld>`);
+      pkg.part(path, 'slide', `<p:sld ${namespaces}>${tree(shapes)}${inheritColors}${playback(tracks)}${designExtension(slide)}</p:sld>`);
       pkg.rels(path, refs);
       pkg.part(notes, 'notesSlide', `<p:notes ${namespaces}>` +
         tree(notePlaceholder('sldImg', 2) + notePlaceholder('body', 3, slide.notes)) + inheritColors + '</p:notes>');
@@ -482,18 +484,19 @@
       }
       const type = format.split('/')[0];
       const fileName = (extOf(name) === ext ? name : asset.path).split(/[\\/]/).pop();
-      choices.push({name:fileName, type, path:asset.path, format, frame:mediaFrame(pic, pageWidth, pageHeight)});
+      choices.push({index:Number(mediaPosition.exec(label)?.[2]||0),name:fileName, type, path:asset.path, format, frame:mediaFrame(pic, pageWidth, pageHeight)});
     }
-    if (choices.length > 1) warn('本页只能保留一个素材，优先选用音视频。');
-    choices.sort((a,b) => Number(a.type === 'image') - Number(b.type === 'image'));
-    for (const choice of choices) {
+    if (choices.length > 12) warn('本页只保留前 12 个素材。');
+    choices.sort((a,b)=>a.index-b.index);
+    const items=[];
+    for (const choice of choices.slice(0,12)) {
       const {name, type, path, format, frame} = choice;
       try {
         const file = new File(await read(path, limits.media), name, {type:format});
-        if (file.size) return {file, name, type, ...frame};
+        if (file.size) items.push({file, name, type, ...frame});
       } catch { warn('已跳过无法读取或超过 60 MB 的媒体。'); }
     }
-    return null;
+    return items;
   }
 
   async function importDeck(file) {
@@ -507,6 +510,7 @@
     if (!ids.length) throw Error('没有找到可导入的幻灯片。');
     const slides = [];
     slides.warnings = [];
+    let bytes = 0;
     if (ids.length > limits.slides) slides.warnings.push('只导入前 80 页。');
     for (const [i, item] of ids.slice(0, limits.slides).entries()) {
       const slide = refs.get(rid(item,'id'));
@@ -526,8 +530,16 @@
         if (!slides.warnings.includes(text)) slides.warnings.push(text);
       };
       const media = await slideMedia(doc, rels, read, w, h, warn);
-      if (media) data.media = media;
+      for(const item of media){
+        if(bytes+item.file.size>90*MB){warn('素材总量超出 90 MB，已跳过部分文件。');continue}
+        bytes+=item.file.size;
+        if(!data.media)data.media=item;else (data.attachments??=[]).push(item);
+      }
       if (one(doc,'chart') || one(doc,'oleObj') || one(doc,'relIds')) warn('未导入图表或嵌入对象。');
+      if(!settings){
+        const tip=window.External?.read(doc,data,w,h);
+        if(tip&&!slides.warnings.includes(tip))slides.warnings.push(tip);
+      }
       slides.push(data);
     }
     return slides;

@@ -26,19 +26,22 @@ function dialog(title,body){
 function closeDialog(){
   const m=$('#modal'),wasShow=m.classList.contains('theater');
   m.close();m.innerHTML='';m.className='';
-  if(wasShow)paint();
+  if(wasShow){Mobile.fullscreen(false);paint()}
 }
-function changed(){S.changed=true;S.dirty=true;Recovery.save()}
+function changed(k){S.changed=true;S.dirty=true;Layers.record(k);Recovery.save()}
 function paint(){
+  Layers.sync();
   const top=S.designTab&&$('.designPanel')?$('.edit').scrollTop:0;
   document.body.classList.toggle('editing',S.step===6);
   document.body.dataset.step=S.step;
   $('#app').innerHTML=S.step===6?Editor.render():S.step>6?Activities.render():Wizard.render();
+  Mobile.after();
   if(S.step===6){Editor.after();if(top)$('.edit').scrollTop=top}
   document.title=(S.step===6?S.ctx.title+' · ':'')+'昊好读 · 小学语文';
   Recovery.save();
 }
 function show(index){
+  if(index!==4)S.templateStage=false;
   if(index===6){S.designTab=false;S.role='title';S.pos=S.slides[S.index]?.media?.position||'right'}
   S.step=index;paint();
   window.scrollTo({top:0,behavior:'instant'});
@@ -50,24 +53,24 @@ function help(){
     <p>收录 ${TEXTBOOKS.length} 册目录、${Graph.rows.length} 个篇目与学习条目。部分组合课按篇列出，版本请以手中教材为准。未找到的课题可在选课文时手动填写。</p>
     <h3>晚会、节日与班会</h3><p>从首页打开“节日与班会”，选择活动，再填写班级、节目单或课堂材料。涉及宣誓、史料的内容以老师核对过的原稿为准。</p>
     <h3>自己设计每一页</h3><p>点击画面中的文字进入“页面设计”。直接拖动可移位，拖动选框右下角可改大小。加文字框、调字体或改变底色默认只影响本页。可复制整页、恢复自动排版，或单独将模板风格应用到全部页。</p>
-    <h3>编辑和放映</h3><p>点击缩略图选页，在编辑栏修改文字。将本机图片、音频或视频拖到预览的左边、右边或下方。每页一份，单个最大 60 MB，合计不超过 90 MB。放映时用左右方向键翻页，按 Esc 退出。</p>
+    <h3>编辑和放映</h3><p>点击缩略图选页，在编辑栏修改文字。将本机图片、音频或视频拖到预览的左边、右边或下方。每页最多 12 份，单个最大 60 MB，合计不超过 90 MB。放映时用左右方向键翻页，按 Esc 退出。</p>
     <h3>怎么搭配插画和任务？</h3><p>首页的“素材与任务库”可按年级、文言文、古诗词和插画查找课文。人物、动物、植物、日月天气和环境可以分别选择。“仅背景”会隐藏前景。页面设计里可添加同伴，单独改一页，或把组合应用到所有页。视频和大图优先展示老师的素材。</p>
-    <h3>如何保留修改？</h3><p>看到“已自动保存”，就能在同一电脑、同一浏览器从原入口恢复上一次进度。点击保存状态可清除记录。开始新课、清理浏览器或换电脑前，请先把重要课件保存成 .haodu 草稿，再从“导入课件”打开。</p>
-    <p>导出 PPT 后请用 PowerPoint 或 WPS 复查。其他 .pptx 导入后会按本工具的风格重新排版，保留文字、备注和每页至多一个素材，不能完整还原图表和动画。旧版 .ppt 请先另存为 .pptx。</p>
-    <h3>资料留在电脑上</h3><p>生成、预览和导出都可离线使用。仅点击资料来源时需要联网。课堂活动是原创建议，资料不足时使用通用练习，请老师审核后再上课。</p>`);
+    <h3>如何保留修改？</h3><p>看到“已自动保存”，就能在同一台设备、同一应用或浏览器从原入口恢复上一次进度。点击保存状态可清除记录。开始新课、清理浏览器或换电脑前，请先把重要课件保存成 .haodu 草稿，再从“导入课件”打开。</p>
+    <p>导出 PPT 后请用 PowerPoint 或 WPS 复查。其他 .pptx 导入后会按本工具的风格重新排版，保留文字、备注和每页最多 12 个素材，不能完整还原图表和动画。旧版 .ppt 请先另存为 .pptx。</p>
+    <h3>资料留在本机</h3><p>生成、预览和导出都可离线使用。仅在打开来源或检查更新时联网。课堂活动是原创建议，资料不足时使用通用练习，请老师审核后再上课。</p>`);
 }
 async function openFile(file){
   if(S.slides.length&&S.dirty&&!confirm('导入会替换尚未保存的课件，要继续吗？'))return;
   const {slides,ctx}=await Disk.open(file);
-  S.slides=slides;S.ctx=ctx;S.original={...ctx};S.index=0;S.changed=true;S.dirty=false;S.pos='right';
+  S.free=false;S.slides=slides;S.ctx=ctx;S.original={...ctx};S.index=0;S.changed=true;S.dirty=false;S.pos='right';
   Disk.gc(slides);show(6);
   if(slides.warnings?.length)dialog('已导入，请核对',slides.warnings.slice(0,10).map(s=>'<p>'+esc(s)+'</p>').join(''));
   else notify('已导入 '+slides.length+' 页。请逐页核对内容。');
 }
 function filePrompt(){
-  dialog('导入课件',`<p>请从电脑上选择文件，也可以直接拖进窗口。</p>
+  dialog('导入课件',`<p>请从本机选择文件，也可以直接拖进窗口。</p>
     <p><strong>.haodu 草稿</strong><br>恢复昊好读里保存的课件和素材。</p>
-    <p><strong>PowerPoint 课件（.pptx）</strong><br>提取文字、备注和每页最多一个素材，重新排版。原图表、复杂版式和动画可能丢失。文件最大 100 MB，最多 80 页。旧版 .ppt 请先另存为 .pptx。</p>
+    <p><strong>PowerPoint 课件（.pptx）</strong><br>提取文字、备注和每页最多 12 个素材，重新排版。原图表、复杂版式和动画可能丢失。文件最大 100 MB，最多 80 页。旧版 .ppt 请先另存为 .pptx。</p>
     ${btn('pickFile','选择本地文件','FolderOpen','primary')}`);
 }
 async function run(task){
@@ -75,10 +78,13 @@ async function run(task){
   busy=true;
   const t=setTimeout(()=>{document.body.classList.add('busy');$('#app').inert=true},300);
   try{await task()}
-  catch(err){console.error(err);Disk.gc(S.slides);dialog('请检查一下','<p>'+esc(err instanceof SyntaxError?'文件格式有误，请检查后再导入。':err.message)+'</p>')}
+  catch(err){if(err.name==='AbortError')return;console.error(err);Disk.gc(S.slides);dialog('请检查一下','<p>'+esc(err instanceof SyntaxError?'文件格式有误，请检查后再导入。':err.message)+'</p>')}
   finally{busy=false;clearTimeout(t);document.body.classList.remove('busy');$('#app').inert=false}
 }
 function handle(a,v){
+  if(['freeMode','undo','redo','openLayers','selectLayer','blank','newShape','putShape','toggleLock','topLayer','bottomLayer','dupLayer','removeLayer'].includes(a))return Layers.act(a,v);
+  if(a.startsWith('tpl')||a==='templates')return Templates.act(a,v);
+  if(a.startsWith('local'))return Mobile.act(a,v);
   if(a.startsWith('shelf')||a==='useTask'||a==='pickTask')return Shelf.act(a,v);
   if(['animals','environments','chooseAnimal','chooseEnv','resetPair','allPair','partner','addPartner','removePartner','figureTab'].includes(a))return Library.act(a,v);
   switch(a){
@@ -90,8 +96,8 @@ function handle(a,v){
     case 'import':return filePrompt();
     case 'pickFile':closeDialog();return $('#upload').click();
     case 'resume':S.ctx={...S.original};return show(6);
-    case 'new':if(!S.slides.length||!S.dirty||confirm('返回选课页？仍可点击“回到已有课件”继续修改。')){S.ctx={};show(0)}return;
-    case 'revise':
+    case 'new':S.templateStage=false;if(!S.slides.length||!S.dirty||confirm('返回选课页？仍可点击“回到已有课件”继续修改。')){S.ctx={};show(0)}return;
+    case 'revise':S.templateStage=false;
       if(S.ctx.eventId){show(8);return Activities.check()}
       if(!S.ctx.grade)return handle('new');
       return show(4);
@@ -102,8 +108,9 @@ function handle(a,v){
 }
 function onFile(files,action){
   if(!files.length)return;
-  if(files.length!==1)return notify('请一次选择一个文件。');
-  run(()=>action(files[0]));
+  const list=Array.from(files);
+  if(list.length>1&&list.some(f=>['pptx','ppt','haodu'].includes(Disk.extension(f.name))))return notify('请一次导入一个课件。');
+  run(async()=>{for(const file of list)await action(file)});
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-act]');
@@ -129,6 +136,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 $('#upload').onchange=e=>{onFile(e.target.files,openFile);e.target.value=''};
+$('#loadTemplate').onchange=e=>{onFile(e.target.files,Templates.importFile);e.target.value=''};
 $('#addmedia').onchange=e=>{onFile(e.target.files,f=>Editor.insert(f));e.target.value=''};
 function clearDrag(){
   document.body.classList.remove('dragging');
@@ -171,5 +179,5 @@ $('#top').innerHTML=`<button class="brand" data-act="new" aria-label="昊好读�
 <g stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M30 48Q20 42 3 44V22L9 22M30 48Q40 42 57 44V22L51 22"/>
 <path d="M30 46Q21 38 8 39V18Q21 17 30 25Q39 17 52 18V39Q39 38 30 46Z" fill="#fffdf5"/><path d="M30 25V46"/></g></svg>昊好读</button>
 <span class="subject">小学语文</span>
-<div class="topactions"><button id="localSave" data-act="saveInfo" title="查看和管理本机自动保存" aria-live="polite">正在读取…</button>${btn('import','导入课件','Upload')}${btn('help','使用帮助','CircleHelp')}</div>`;
+<div class="topactions">${btn('localList','我的课件','FolderOpen','wideNav')}${btn('localSettings','设置',null,'wideNav')}<button id="localSave" data-act="saveInfo" title="查看和管理本机自动保存" aria-live="polite">正在读取…</button>${btn('import','导入课件','Upload')}${btn('help','使用帮助','CircleHelp')}</div>`;
 run(Recovery.start);

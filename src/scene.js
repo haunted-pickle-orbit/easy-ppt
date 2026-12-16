@@ -43,8 +43,11 @@ window.buildScene = (() => {
       let line='';
       for(const char of para){
         if(line && measure.measureText(line+char).width>w*.94){
-          result.push(line);
-          line='';
+          // 避免整句的末尾只剩一个问号，或把左引号留在行末。
+          const chars=Array.from(line);
+          const keep=/[，。？！、：；”’》）…]/u.test(char)||/[（“‘《]$/u.test(line);
+          if(keep&&chars.length>1){line=chars.pop();result.push(chars.join(''))}
+          else{result.push(line);line=''}
         }
         line+=char;
       }
@@ -67,16 +70,17 @@ window.buildScene = (() => {
       if(!content&&!role.startsWith('extra'))return;
       const opts=d.boxes[role]||{};
       ({x,y,w,h}=box(role,x,y,w,h));
-      const font=opts.font||(s.layout==='reading'&&role!=='page'?'楷体':'微软雅黑');
+      const line=opts.line||1.35;
+      const font=opts.font||Templates.font(d.template)||(s.layout==='reading'&&role!=='page'?'楷体':'微软雅黑');
       color=opts.color||color;align=opts.align||align;bold=opts.bold??bold;
       let size=opts.size||start,lines;
       do {
         lines=wrap(content,w,size,bold,font);
-        if(lines.length*size*1.35<=h || size<=12) break;
-        size-=1;
+        if(size<=12||lines.length*size*line<=h&&!(lines.length===2&&!content.includes('\n')&&lines[1].length<=2&&size>start*.85)) break;
+        size=Math.max(12,size-1);
       }while(true);
-      const overflow=lines.length*size*1.35>h+1;
-      output.push({kind:'text',role,x,y,w,h,size,font,color,bold,align,text:lines.join('\n'),overflow,shrunk:!!opts.size&&opts.size>size});
+      const overflow=lines.length*size*line>h+1;
+      output.push({kind:'text',role,x,y,w,h,size,line,font,color,bold,align,text:lines.join('\n'),overflow,shrunk:!!opts.size&&opts.size>size});
     }
     const art=(y,h)=>{
       if(d.art===false)return;
@@ -96,7 +100,9 @@ window.buildScene = (() => {
       }
     };
     rect(0,0,1280,720,d.background||paper);
-    if(cover&&!m){
+    if(!m&&Templates.compose({s,d,t,cover,end,rect,shape,text,art,pageNo,output,box,index,total})){
+      // 模板与默认排版共用文字适配、可编辑形状和媒体坐标。
+    }else if(cover&&!m){
       art(294,426);
       pageNo();
       rect(578,45,124,6,accent,3);
@@ -134,7 +140,7 @@ window.buildScene = (() => {
       const y=s.subtitle?266:158;
       text('body',s.body,90,y,1100,(d.art?575:681)-y,48,ink);
     }else{
-      const bottom=m?.position==='bottom' && m.type!=='audio', audio=m?.type==='audio';
+      const bottom=m?.position==='bottom' && m.type!=='audio', audio=m?.type==='audio'&&!s.attachments?.length;
       const side=m&&!bottom&&!audio;
       const left=side&&m.position==='left';
       const center=!m && end;
@@ -174,7 +180,7 @@ window.buildScene = (() => {
         output.push({kind:'media',role:'media',...box('media',x,y,w,h),fill:tint});
       }
     }
-    (s.extras||[]).forEach((line,i)=>text('extra'+i,line,100+(i%2)*548,570-75*Math.floor(i/2),504,72,34,accent,true,'center'));
-    return output;
+    (s.extras||[]).forEach((line,i)=>text('extra'+i,line,100+(i%2)*548,570-75*(Math.floor(i/2)%8),504,72,34,accent,true,'center'));
+    return Layers.scene(s,output,box,d);
   };
 })();

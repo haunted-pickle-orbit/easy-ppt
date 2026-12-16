@@ -52,7 +52,7 @@ async function main(){
   await click('useManual');
   await page.locator('[data-context="excerpt"]').evaluate(el=>el.parentElement.open=true);
   await page.locator('[data-context="excerpt"]').fill('我们来到稻田里，看看秋天的颜色。');
-  await click('next');await click('count',4);page.once('dialog',d=>d.accept());await click('next');
+  await click('next');await page.locator('.pickExample').waitFor();await click('next');await click('count',4);page.once('dialog',d=>d.accept());await click('next');
   assert.equal(await page.locator('.thumb').count(),4);
   assert.ok((await page.locator('#pages').innerText()).includes('稻田'));
   const stats=await page.evaluate(()=>{

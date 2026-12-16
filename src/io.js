@@ -8,11 +8,13 @@ window.Disk = (() => {
     return urls.get(file);
   };
   function gc(slides) {
-    const alive=new Set(slides.map(s=>s.media?.file));
+    const alive=new Set(slides.flatMap(s=>Layers.media(s).map(m=>m.file)));
     for(const [file,url] of urls) if(!alive.has(file)){URL.revokeObjectURL(url);urls.delete(file)}
   }
   const cleanName=name=>String(name||'语文课件').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').slice(0,60).trim()||'课件';
-  function save(blob,name) {
+  async function save(blob,name,share=false) {
+    if(window.HaoduNative?.save)return HaoduNative.save(blob,name,share);
+    if(share&&navigator.share)return navigator.share({files:[new File([blob],name,{type:blob.type})]});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url; a.download=name; document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -32,7 +34,7 @@ window.Disk = (() => {
     const result={file,name:file.name,type,position:['left','right','bottom'].includes(position)?position:'right'};
     const node=document.createElement(type==='image'?'img':type);
     await new Promise((resolve,reject)=>{
-      let timer=setTimeout(fail,10000);
+      let timer=setTimeout(fail,25000);
       function done(){
         clearTimeout(timer);
         result.width=node.naturalWidth||node.videoWidth;
@@ -51,7 +53,7 @@ window.Disk = (() => {
     });
     return result;
   }
-  const fields=['grade','term','unitIndex','unit','title','kind','focus','id','goal','theme','excerpt','count','edition','group','eventId','host','animal','taskId'];
+  const fields=['grade','term','unitIndex','unit','title','kind','focus','id','goal','theme','excerpt','count','edition','group','eventId','host','animal','taskId','template','custom'];
   function context(ctx) {
     const copy={};
     for(const k of fields){
@@ -62,17 +64,21 @@ window.Disk = (() => {
   }
   const MAX=90*1024*1024;
   function totalBytes(slides){
-    return slides.reduce((sum,s)=>sum+(s.media?.file?.size||0),0);
+    return slides.flatMap(Layers.media).reduce((sum,m)=>sum+(m.file?.size||0),0);
   }
-  async function draft(slides,ctx){
+  async function draft(slides,ctx,share=false){
+    return save(await makeDraft(slides,ctx),cleanName(ctx.title)+'.haodu',share);
+  }
+  async function makeDraft(slides,ctx){
     if(totalBytes(slides)>MAX)throw Error('草稿的素材合计不能超过 90 MB，请压缩大文件后再试。');
     const copy=[];
     for(const s of slides){
-      const m=s.media;
-      copy.push({...s,media:m?{name:m.name,position:m.position,data:await fileData(m.file)}:null});
+      const data=[];
+      for(const m of Layers.media(s))data.push({name:m.name,position:m.position,data:await fileData(m.file)});
+      copy.push({...s,media:data.shift()||null,attachments:data});
     }
     const json=JSON.stringify({format:'haodu/1',ctx:context(ctx),slides:copy});
-    save(new Blob([json],{type:'application/octet-stream'}),cleanName(ctx.title)+'.haodu');
+    return new Blob([json],{type:'application/octet-stream'});
   }
   async function open(file){
     const ext=extension(file.name);
@@ -81,10 +87,12 @@ window.Disk = (() => {
       if(!slides.length)throw Error('没有读到幻灯片。');
       for(const [i,s] of slides.entries()){
         Object.assign(s,Design.restore(s.haoduDesign,s.extras,i));delete s.haoduDesign;
-        if(s.media){
-          s.media=await media(s.media.file,s.media.position,false);
-          if(s.media.unreadable)(slides.warnings??=[]).push('第 '+(i+1)+' 页媒体在本机不能预览。');
+        const items=[];
+        for(const m of Layers.media(s)){
+          const item=await media(m.file,m.position,false);items.push(item);
+          if(item.unreadable)(slides.warnings??=[]).push('第 '+(i+1)+' 页媒体在本机不能预览。');
         }
+        s.media=items.shift()||null;s.attachments=items;
       }
       return {slides,ctx:{title:file.name.slice(0,-5),theme:slides[0].theme,count:slides.length}};
     }
@@ -100,16 +108,18 @@ window.Disk = (() => {
     for(const row of obj.slides){
       const s=Design.restore(row,row.extras,slides.length);
       for (const k of ['title','subtitle','body','notes'])s[k]=String(row[k]||'').slice(0,20000);
-      if(row.media){
-        const {name,data,position}=row.media;
+      if(row.attachments&&(!Array.isArray(row.attachments)||row.attachments.length>11))throw Error('草稿的单页素材过多。');
+      for(const {name,data,position} of Layers.media(row)){
         if(typeof name!=='string'||name.length>256||typeof data!=='string'||data.length>85*1024*1024)throw Error('草稿中的媒体信息不完整。');
         const raw=atob(data),arr=new Uint8Array(raw.length);
         for(let i=0;i<arr.length;i++)arr[i]=raw.charCodeAt(i);
-        s.media=await media(new File([arr],name),position,false);
+        const item=await media(new File([arr],name),position,false);
+        if(!s.media)s.media=item;else (s.attachments??=[]).push(item);
       }
       slides.push(s);
+      if(totalBytes(slides)>MAX)throw Error('草稿中素材合计超过 90 MB。');
     }
     return {slides,ctx};
   }
-  return {getUrl,gc,cleanName,save,media,draft,open,extension,totalBytes,MAX,context};
+  return {getUrl,gc,cleanName,save,media,draft,makeDraft,open,extension,totalBytes,MAX,context};
 })();

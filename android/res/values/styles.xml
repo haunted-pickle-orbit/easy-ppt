@@ -1,0 +1,9 @@
+<resources>
+    <style name="Haodu" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFDF5</item>
+        <item name="android:colorAccent">#174A38</item>
+        <item name="android:statusBarColor">#FFFDF5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#174A38</item>
+    </style>
+</resources>

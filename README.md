@@ -2,15 +2,27 @@
 
 给小学语文老师的免费离线课件工具。选一篇课文或一次班级活动，做一份 4 至 6 页的短课件。无需注册、联网或配置 AI，导出的 PowerPoint 文件可以继续编辑。
 
-[Windows 安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Setup.exe) · [免安装压缩包和示例](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-offline.zip) · [单文件](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) · [发布版本](https://github.com/haunted-pickle-orbit/easy-ppt/releases)
+[Windows 安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Setup.exe) · [安卓安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Android.apk) · [电脑免安装压缩包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-offline.zip) · [单文件](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) · [图文说明 PDF](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Guide.pdf) · [发布版本](https://github.com/haunted-pickle-orbit/easy-ppt/releases)
+
+![昊好读 Windows 桌面编辑器](docs/img/desktop.png)
 
 ## 第一次使用
 
-1. Windows 电脑双击安装包，点击“立即安装”再选“开始备课”，以后从桌面打开。安装包尚未数字签名。学校电脑限制安装时，可下载免安装压缩包，全部解压后用 Edge 或 Chrome 打开“昊好读.html”。[安装、更新与卸载](installer/README.md)
+安卓手机请从本项目的发布页下载 **Haodu-Android.apk**。若微信里打不开，点右上角用系统浏览器打开。安装后点“昊好读”，底部有首页、我的课件、素材库和设置。语音填写可用手机输入法上的麦克风。选课时多一步模板确认。点“分享”后由系统显示可以接收文件的应用，选好接收方再发送。
+
+电脑和手机各自独立运行，无需共享局域网。自动保存留在当前设备，换设备请传送 **.haodu** 草稿。[图文说明与实机界面](docs/guide.html) · [本版验收记录](docs/verification.md)
+
+1. Windows 电脑双击安装包，点击“立即安装”再选“开始备课”，以后从桌面打开。安装包尚未数字签名。学校电脑限制安装时，可下载免安装压缩包，全部解压后双击里面的“昊好读.exe”。备用的离线网页 Haodu.html 可以直接用 Edge 或 Chrome 打开。[安装、更新与卸载](installer/README.md)
 2. 依次选年级、上下册、单元和课文。知道课名时，点“直接搜索课文”，例如输入“荷花”。如果版本不同，可在选课文时手动填写课名。
-3. 核对推荐的教学目标、课堂问题和插画风格。想让学生读一段原文，可在“补充课文片段或课堂材料”里粘贴。选 4、5 或 6 页，默认 5 页。
+3. 核对推荐的教学目标、课堂问题和插画风格。想让学生读一段原文，可在“补充课文片段或课堂材料”里粘贴。推荐 4、5 或 6 页，默认 5 页。可自定 1 至 80 页，短于 4 页时依次取前几页，超过 6 页时在总结前补空白页。
 4. 点左边的缩略图切换页面。在编辑栏修改文字和教师备注。把本机音频、视频或图片拖到预览的左边、右边或下方，文字会自动避让。也可以先选位置，再点素材栏选择文件。
 5. 点击“放映”，用方向键翻页，Esc 退出。用“导出 PPT”生成可编辑的 .pptx。要保留完整的编辑状态，请另存 .haodu 草稿，下次从“导入课件”打开。
+
+## 自由编辑
+
+默认进入简单模式。点击“自由编辑”可增加文字、图片、音视频和形状，通过图层调整前后关系、锁定、复制和删除。支持 32 步操作历史，连续输入会合并。可改字体、行距、字号、字色、对齐与粗细，在画面中拖动、缩放。辅助线帮助对齐，电脑按住 Alt 可临时关闭吸附。点击文字可进入页面设计，单独换背景、布局或插画。重叠提醒根据边界框估计，仍请预览每页。
+
+提供 33 套模板，可在“模板”里点星号收藏，或把当前作品“存为模板”。支持从 .haodu 和 .pptx 导入。应用自制模板会沿用版式、形状与素材，保留新课内容，已有的本页媒体优先。课件较长时循环使用模板页。插入图片或视频后会优先采用图文布局。每次使用外部文件后请先检查内容、字号和位置。
 
 ## 素材与任务库
 
@@ -26,20 +38,20 @@
 
 ## 本机自动保存
 
-页面上方显示“已自动保存”后，从同一电脑、同一浏览器、原入口重新打开，可继续上次选课或编辑，包括当前页、修改、排版和素材。程序仅保留最近一次进度。重新生成或导入另一份课件前，请先点“保存草稿”备份。清理浏览器数据、无痕模式、空间不足、更换浏览器或移动文件可能影响恢复。共用电脑上可点击顶部的保存状态，清除本机进度和缓存素材。
+点“我的课件”→“存入本机”可保存多份副本。页面上方显示“已自动保存”后，从同一设备、同一应用或浏览器、原入口重新打开，可继续上次选课或编辑，包括当前页、修改、排版和素材。自动保存只保留最近一次进度，不覆盖另存的本机副本。重新生成或导入另一份课件前，请先点“保存草稿”备份。清理浏览器数据、无痕模式、空间不足、更换浏览器或移动文件可能影响恢复。共用电脑上可点击顶部的保存状态，清除本机进度和缓存素材。
 
 ## 教材与课堂设计
 
 [教材目录及逐册来源](data/README.md)覆盖统编小学语文六三制 12 册、94 个单元、366 个主要学习条目，组合课可分篇选择。四至六年级下册参考旧版。语文园地、习作等栏目未全部收录。请核对手边教材，尤其是调整过册次的同名课文。
 
 - 知识图谱按年级、册次、单元、篇目、课型、问题、目标和风格建立联系。点“查看选课依据”可查看路径、目录来源、教学设计类型和相近课文。
-- 47 个条目配有专门设计的活动，其余由年级、课型和每篇的教学问题组合练习。系统使用本地规则与精确课题匹配，未接入生成式模型。插画和教学建议请老师核对，不能当作教材原文或标准答案。
-- 朗读材料从老师粘贴的片段中选取。核对节选、提问和难度后再上课。无本地模型、云端服务或使用额度。只有主动打开资料来源链接才需要联网。
+- 366 项各有原创两步活动和重难点建议，另有针对性多页设计与按年级、课型组合的通用练习。原作署名和认读示例只收录有依据的部分，缺项可在“查看选课依据”里自行补充，修改仅留在本设备。详见[逐课核查记录](data/核查记录.md)。教学建议不能作为课文原文或标准答案。
+- 朗读材料从老师粘贴的片段中选取。核对节选、提问和难度后再上课。无本地模型、云端服务或使用额度。查看外部资料、手动检查更新与下载新版本需要联网。
 
 ## 文件范围
 
-- 支持本地 MP4（推荐 H.264）、MP3、WAV、M4A、PNG、JPEG、GIF。每页一个素材，可换位置、替换或删除。单个不超过 60 MB，草稿素材合计不超过 90 MB。素材会嵌入导出文件。不同教室电脑的解码能力有差别，请先试播。
-- 外部 .pptx 导入后重新排版，提取文字、教师备注和每页至多一份素材，优先音视频。不会完整还原母版、复杂图表、动画或外链媒体。文件上限 100 MB，最多处理前 80 页。旧版 .ppt 请先另存为 .pptx。
+- 支持本地 MP4（推荐 H.264）、MP3、WAV、M4A、PNG、JPEG、GIF。每页最多 12 个素材，可调整位置或删除。单个不超过 60 MB，草稿素材合计不超过 90 MB。素材会嵌入导出文件。不同教室电脑的解码能力有差别，请先试播。
+- 外部 .pptx 尽量提取文字、教师备注、文字框位置与常用样式、图片位置和音视频，每页至多 12 个素材。不会完整还原母版、复杂图表、动画或外链媒体。文件上限 100 MB，最多处理前 80 页。旧版 .ppt 请先另存为 .pptx。
 - 草稿和导出的 PPT 可能包含老师补充的材料、备注和媒体。文件只保存在本机，请按需分享。
 
 ## 从源码构建
@@ -51,14 +63,17 @@ node build.mjs
 node tests/lessons.cjs
 node tests/events.cjs
 node tests/tasks.cjs
+node tests/knowledge.cjs
 ```
 
-打开生成的“昊好读.html”即可使用。开发者可以在浏览器中打开 [PPTX 往返测试](tests/powerpoint.html)。若本机已有 Playwright 和 Edge，运行 `node tests/workflow.cjs` 验证断网选课、编辑与排版。可在命令后加输出目录保存截图及《荷花》五页样例。测试用例只使用模拟素材。
+打开生成的“昊好读.html”即可使用。完整的两端打包步骤见 [Windows 构建说明](installer/README.md) 和 [Android 构建说明](android/README.md)。请使用自己的私有发布密钥，密钥和密码文件不要放在仓库中。开发者可以在浏览器中打开 [PPTX 往返测试](tests/powerpoint.html)。若本机已有 Playwright 和 Edge，运行 `node tests/workflow.cjs` 验证断网选课、编辑与排版。可在命令后加输出目录保存截图及《荷花》五页样例。测试用例只使用模拟素材。
 
 - [教材目录](data/textbooks.js)与[知识关系](src/graph.js)
 - [教学活动规则](src/lesson.js)、[任务库](src/tasks.js)、[课文配图](src/subjects.js)、[主体和环境](src/library.js)、[页面布局](src/scene.js)与[自动保存](src/recovery.js)
 - [PPTX 读写](src/powerpoint.js)与[本地素材](src/io.js)
 
 可用 Playwright 和 Edge 分别运行 `node tests/design.cjs`、`node tests/library.cjs`、`node tests/shelf.cjs` 和 `node tests/autosave.cjs` 验证编辑、插画组合、任务选择、文件回读和重启恢复。
+
+新增测试可执行 `node tests/external.cjs`、`node tests/knowledge.cjs --browser` 和 `node tests/upgrade.cjs <输出目录> <短音频.wav> <短视频.mp4>`。最后一项需自备普通 PCM 音频与 H.264 视频，会在隔离的离线浏览器里检查跨屏幕交互、媒体和导出。
 
 离线包包含 [JSZip 3.10.1](https://github.com/Stuk/jszip)（[MIT 许可](vendor/JSZip-LICENSE.md)）和 [Lucide](https://github.com/lucide-icons/lucide) 图标子集（[许可说明](vendor/Lucide-LICENSE.txt)）。水彩插画由图像生成工具制作。

@@ -113,7 +113,7 @@ window.Library=(()=>{
       }
       for(const ctx of [S.original,S.ctx])Object.assign(ctx,{theme:c.theme,animal:c.animal});
     }else if(a==='resetPair'){
-      S.ctx.theme=Lesson.recommend(c);delete S.ctx.animal;
+      S.ctx.theme=Lesson.recommend(c);delete S.ctx.animal;delete S.ctx.template;delete S.ctx.custom;
     }else{
       closeDialog();
       const d=editor?s.design=cleanDesign(s.design):c;
@@ -121,8 +121,8 @@ window.Library=(()=>{
       if(a==='addPartner'&&valid(v)&&v!=='none'){(d.partners??=[]).push(v);d.art=true}
       if(a==='removePartner')d.partners=d.partners.filter(k=>k!==v);
       if(a==='chooseEnv'&&Object.hasOwn(styles,v)){
-        if(editor){s.theme=v;delete d.background;d.art=true}
-        else c.theme=v;
+        if(editor){s.theme=v;delete d.background;delete d.template;d.art=true}
+        else {c.theme=v;delete c.template;delete c.custom}
       }
     }
     if(editor)changed();

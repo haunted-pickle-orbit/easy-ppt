@@ -1,0 +1,142 @@
+/* 本机作品、模板与自由编辑 */
+#navbar{display:none}
+.topactions,.editing .topactions{font-size:clamp(15px,1.35vw,21px);gap:clamp(12px,2vw,36px);align-items:center}
+.topactions button{white-space:nowrap}
+.quick,.freeTools,.layerActions,#undoTools,.shapeChoices,.templateBar,.lineSpace,.customCount{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.quick button,.freeTools button,.layerActions button,.shapeChoices button,.bookRow button,.layerRow button{border:1px solid var(--line);border-radius:10px;font-size:16px;padding:9px 13px;background:#fffcf7;min-height:42px}
+.quick .primary{color:white;background:#206347}
+.quick .primary:hover{color:white;background:#154331}
+.freeTools button:disabled{opacity:.45}
+.freeTools button:hover,.layerActions button:hover,.bookRow button:hover,.fileRow button:hover{background:#e5f0e6}
+.freeTools,.layerActions{gap:6px}
+.freeTools button,.layerActions button{min-height:36px;background:white;padding:6px 10px;font-size:15px}
+.freeTools button:first-child[data-act=freeMode]{color:#fff;background:#235c46}
+.bookRow,.layerRow,.fileRow{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:9px 0;overflow-wrap:anywhere}
+.fileRow button:first-child,.bookRow>button:first-child,.layerRow button:first-child{flex:1;display:block;text-align:left;min-width:0}
+.fileRow button:first-child{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookRow>button:first-child,.layerRow button:first-child{background:#fff;border-color:#d4ddd4}
+.bookRow small{display:block}
+.bookRow div button{border:0;background:transparent;padding:8px}
+.layerRow .plain,.fileRow .danger{flex:none}
+.shapeChoices i{background:#da9d50;width:40px;height:28px}
+.shapeChoices .ellipse{border-radius:50%}
+.shapeChoices .round{border-radius:8px}
+.lineSpace select{width:65%;flex:auto}
+.guide{display:block;position:absolute;z-index:10;background:#c43262;pointer-events:none}
+.guide.vertical{height:100%;top:0;width:1.5px}
+.guide.horizontal{width:100%;left:0;height:1.5px}
+#preview .figure[data-object]{pointer-events:auto}
+#preview .moving{opacity:.83}
+#preview .medium{min-width:0}
+.slide .medium img,.slide .medium video,.slide .medium audio{max-width:100%;max-height:100%}
+.slide .figure{background-size:100% 100%}
+.slide{-webkit-text-size-adjust:none;text-size-adjust:none}.slide .stext{min-width:0}
+.templateModal{width:min(990px,95vw)}
+.templateGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.templateCard{border-radius:13px;overflow:hidden;position:relative;border:1px solid #cad3c8;background:white}
+.templateCard:hover{border-color:var(--green)}
+.templateCard>button:first-child{width:100%;flex-direction:column;gap:0}
+.templateCard .slide{pointer-events:none}
+.templateCard span{font-size:17px;line-height:46px;padding-right:40px;font-weight:600}
+.templateCard .star{position:absolute;bottom:0;right:0;min-width:44px;height:46px;color:#99491c;font-size:27px}
+.templateBar,.customCount{justify-content:center;margin:12px auto}
+.customCount input{width:91px;padding:7px}
+.pickExample{max-width:380px;margin:18px auto;border:1px solid #b7c2b3;box-shadow:0 4px 18px #28533c12}
+body.editing .tools .row{min-width:0}
+body.editing .desk article{min-width:0}
+@media(min-width:761px) and (max-width:1060px){
+  .topactions svg,.subject{display:none}
+  .topactions{gap:12px}
+  .templateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+body.touch{padding-bottom:calc(83px + env(safe-area-inset-bottom))}
+.touch #navbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;background:#fffdf9;z-index:21;border-top:1px solid #ccd4ca;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #182a2010}
+.touch #navbar button{min-height:55px;flex-flow:column;gap:4px;font-size:15px}
+.touch #navbar [aria-current]{background:#edf4e8;border-radius:13px;font-weight:bold}
+.touch #top{height:60px;padding:0 4vw}
+.touch .wideNav,.touch #top [data-act=help],.touch .subject{display:none}
+.touch #top .brand{font-size:23px;gap:6px}
+.touch .brand svg{width:35px}
+.touch #localSave{display:inline-flex;position:static;font-size:13px;min-height:40px}
+.touch .topactions{gap:10px;font-size:15px}
+.touch .topactions svg{display:none}
+.touch .mobileSteps{display:flex;align-items:center;justify-content:center;gap:18px;margin:23px auto 0;font-size:15px}
+.mobileSteps progress{height:11px;accent-color:#226144;width:42vw}
+.touch .wizard{width:min(92%,730px);margin:18px auto 0;padding-bottom:80px}
+.touch .wizard h1{font-size:clamp(24px,6.6vw,36px);letter-spacing:.02em}
+.touch .paper{bottom:67px;height:155px}
+.touch .wizard .lead{font-size:17px;margin:10px 0 21px}
+.touch .choice{min-height:74px;border-radius:14px}
+.touch .grades{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.touch .grades .choice{padding:10px;gap:9px;font-size:clamp(19px,5vw,28px);justify-content:center;min-height:clamp(74px,10vh,100px)}
+.touch .grades .choice svg{display:none}
+.touch .grades .num{width:1.6em;height:1.6em;flex-shrink:0;font-size:1em}
+.touch .w0 .footer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.touch .w0 .footer .link{font-size:16px;gap:5px;background:#fffdf8df;border:1px solid #b5c7b9;border-radius:12px;text-decoration:none;min-height:56px}
+.touch .w0 .footer [data-act=shelf]{display:none}
+.touch .w0 .footer .plain{grid-column:1/-1}
+.touch .w4 .footer,.touch .w5 .footer{position:sticky;bottom:71px;background:var(--paper);padding:8px 0;gap:8px;z-index:3;border-radius:12px}
+.touch .w4 .footer button,.touch .w5 .footer button{min-height:48px;font-size:16px;gap:6px;padding:10px}
+.touch .wizard input,.touch .wizard select,.touch .edit textarea,.touch .wizard textarea{font-size:17px}
+.touch .quick button,.touch .layerActions button{min-height:46px;padding:10px}
+.touch .tools .actions{gap:6px}
+.touch .tools .actions button{font-size:16px;min-height:45px;padding:8px}
+.touch .tools .actions svg,.touch .canvasbar small{display:none}
+.touch .freeTools{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:thin}
+.touch .freeTools button{white-space:nowrap;min-height:43px;flex:none}
+.touch .freeTools #undoTools{display:contents}
+.touch .canvasbar{min-height:44px;justify-content:space-between;gap:6px;flex-wrap:nowrap;overflow:auto}
+.touch .canvasbar button{white-space:nowrap;min-height:44px}
+.touch .canvasbar svg{display:none}
+.touch .canvasbar .touchOnly{display:inline-flex}
+.touchOnly{display:none}
+.touch .freeTools{padding-right:8px}
+.touch .freeTools button{min-height:42px}
+.touch .freeTools [data-act=blank]{display:none}
+.touch .freeTools [data-act=freeMode]{padding:6px 8px}
+.touch .freeTools [data-act=freeMode] svg{display:none}
+.touch .canvasbar button.link{font-size:15px}
+.touch .edit{scroll-margin-top:8px}
+.touch .edit .tabs{position:sticky;top:0;z-index:5}
+.touch .designPanel textarea{min-height:76px}
+.touch .tabs .touchOnly,.touch .tabs .touchOnly:hover{display:block;background:#205b44;color:#fff}
+.touch .tabs{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:350px){.touch .canvasbar button.link{font-size:14px}}
+.touch .canvasbar .link{font-size:16px}
+.touch .bar .ib{width:40px;height:44px}
+.touch .dropbox{font-size:16px;padding:10px;min-height:51px}
+.touch .edit{max-height:none}
+.touch .tabs button,.touch .layoutOptions button{min-height:44px}
+.touch .tools,.touch .desk,.touch .edit,.touch article{min-width:0}
+.touch #preview .slide{touch-action:none}
+.touch #preview [data-object] .grip{width:22px;height:22px}
+.touch #toast{bottom:92px}
+.touch #modal:not(.theater){max-height:86dvh}
+@media(max-width:760px){
+  .templateGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .templateCard span{font-size:14px;line-height:44px;padding-right:32px}
+  .templateCard .star{height:44px;min-width:36px;font-size:22px}
+  .templateModal{padding:14px}
+  .bookRow{align-items:stretch;flex-direction:column;background:#ffffff9c}
+  .touch .desk{display:flex;flex-direction:column;gap:10px}
+  .touch .pages{gap:9px}
+  .touch .studio{padding:0 10px 15px}
+  .touch .tools{padding:9px 0;gap:8px}
+  .touch .tools h1{max-width:46vw}
+  .touch .strip{gap:5px}
+  .touch .strip>.plain{min-height:46px;padding:8px}
+  .touch .thumb{min-width:106px}
+  .touch .strip .plain svg{display:none}
+  .touch .pos button{min-height:44px}
+  .touch .edit .link{min-height:43px}
+  .touch .edit .designPanel{display:flex;flex-direction:column}
+  .touch .designPanel .groupTitle,.touch .designPanel .groupTitle~*{order:-1}
+  .touch .mediaBox{margin-top:5px}
+}
+@media(max-width:365px){
+  .touch .bar .ib{width:33px}
+  .touch #top .brand{font-size:19px}
+  .touch .tools .actions button{font-size:15px;padding:6px}
+  .touch .w0 .footer .link{font-size:15px;padding:5px}
+  .touch .templateGrid{grid-template-columns:1fr}
+}

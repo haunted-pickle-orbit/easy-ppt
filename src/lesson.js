@@ -642,9 +642,22 @@
       levelGoals[Math.floor((size(ctx)-1)/2)];
     return [plan.goal,...extras];
   }
+  function bookReference(ctx={}) {
+    const path=bookPaths[String(ctx.grade)+ctx.term];
+    if (!path) return null;
+    const product=path.includes('/');
+    return {label:product?'人教社 · 早期教材目录':'人教社 · 旧版同步字词手册目录',
+      url:publisher+(product?path:'zhytu/gjshnj/csxp/tbzc/202306/t'+path+'.shtml')};
+  }
   function describe(ctx = {}) {
     const exact = forTitle(ctx);
     const p = exact || pathway(ctx);
+    const practice = global.Knowledge?.profile(ctx);
+    if (practice) {
+      const primary=practice.sources.find(s=>s.field==='catalog');
+      return {matched:true,kind:p.kind==='pinyin'?'literacy':p.kind,theme:recommend(ctx),
+        source:primary.label,sourceUrl:primary.url,approach:exact?.goal||practice.priority};
+    }
     const key = exact && exact.book;
     const path = bookPaths[key];
     const book = key && course(key[0],key[1]);
@@ -703,7 +716,7 @@
     const level = Math.floor((grade-1)/2);
     const count = [4,5,6].includes(Number(ctx.count)) ? Number(ctx.count) : 5;
     const title = text(ctx.title) || '一起读课文';
-    const p = forTitle(ctx) || pathway(ctx);
+    const exact=forTitle(ctx), p = exact || pathway(ctx);
     const theme = themes.has(ctx.theme) ? ctx.theme : recommend(ctx);
     const focus = text(ctx.focus) || p.focus;
     const options = goals(ctx);
@@ -716,7 +729,9 @@
       subtitle:length(focus)<=20 ? focus : length(goal)<=20 ? goal : '带着问题读课文',
       body:length(focus)<=20 ? [...lines(goal,16,2),...lines(heading,16,1)].join('\n') : lines(focus).join('\n'),
       notes:'教学建议\n' + heading + '《' + title + '》\n本课目标：' + goal + '\n课堂问题：' + focus + '\n' + tip };
-    const [a,b,c,end] = p.tasks.map(unpack);
+    const [a,readingStep,c,end] = p.tasks.map(unpack);
+    const practice=!exact && global.Knowledge?.task(ctx);
+    const b=practice||readingStep;
     const writing = custom === 2 || (custom < 0 && /写|复述|表达|说一说|仿|介绍/.test(goal));
     let extra = unpack(writing ? telling[level] : reading[level]);
     if (projectTitles.has(normalized(title))) {
@@ -780,5 +795,5 @@
     return deck;
   }
 
-  global.Lesson = Object.freeze({generate,goals,recommend,reason,describe});
+  global.Lesson = Object.freeze({generate,goals,recommend,reason,describe,bookReference});
 })(window);

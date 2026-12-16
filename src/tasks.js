@@ -149,6 +149,8 @@ window.TaskBank = (() => {
       const [category,...rest]=row.split('/');
       parse('focus'+i,category,rest.join('/'),'先请同桌分别作答，再对照本课相关句段，说明哪处文字支持自己的判断。');
     });
+    const practice=window.Knowledge?.task(ctx);
+    if(practice)put('practice','练习',practice.title,practice.subtitle,practice.body,practice.notes);
     const q=String(ctx.focus||'').trim();
     if (q && len(q)<=20) {
       const low=Number(ctx.grade)<=2;
