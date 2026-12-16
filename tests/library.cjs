@@ -35,7 +35,7 @@ async function main(){
     await click('animals');assert.equal(await p.locator('.animalTile').count(),19);
     await photo('animal-library');
     await click('chooseAnimal','squirrel');
-    await click('environments');assert.equal(await p.locator('.library .swatch').count(),27);
+    await click('environments');assert.equal(await p.locator('.library .swatch').count(),30);
     await photo('environment-library');await click('chooseEnv','forest');
     assert.deepEqual(await p.evaluate(()=>[S.ctx.theme,S.ctx.animal]),['forest','squirrel']);
     await click('resetPair');await click('next');await click('next');
@@ -71,7 +71,7 @@ async function main(){
     await click('saveInfo');await click('forget');await p.waitForSelector('.grades');
     assert.equal(await p.evaluate(()=>localStorage.getItem('haodu.current.v1')),null);
     assert.deepEqual(errors,[]);
-    console.log('PASS · 18 animals, 27 scenes, independent changes, restart, editable PPTX, forget');
+    console.log('PASS · 18 animals, 30 scenes, independent changes, restart, editable PPTX, forget');
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

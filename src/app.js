@@ -51,7 +51,7 @@ function help(){
     <h3>晚会、节日与班会</h3><p>从首页打开“节日与班会”，选择活动，再填写班级、节目单或课堂材料。涉及宣誓、史料的内容以老师核对过的原稿为准。</p>
     <h3>自己设计每一页</h3><p>点击画面中的文字进入“页面设计”。直接拖动可移位，拖动选框右下角可改大小。加文字框、调字体或改变底色默认只影响本页。可复制整页、恢复自动排版，或单独将模板风格应用到全部页。</p>
     <h3>编辑和放映</h3><p>点击缩略图选页，在编辑栏修改文字。将本机图片、音频或视频拖到预览的左边、右边或下方。每页一份，单个最大 60 MB，合计不超过 90 MB。放映时用左右方向键翻页，按 Esc 退出。</p>
-    <h3>怎么搭配场景？</h3><p>“环境库”和“动物库”可以分开选择。选择“无动物”只保留背景。页面设计里可以单独改一页，或把选好的组合应用到所有页。页面放入视频或大图后，优先展示老师的素材。</p>
+    <h3>怎么搭配插画和任务？</h3><p>首页的“素材与任务库”可按年级、文言文、古诗词和插画查找课文。人物、动物、植物、日月天气和环境可以分别选择。“仅背景”会隐藏前景。页面设计里可添加同伴，单独改一页，或把组合应用到所有页。视频和大图优先展示老师的素材。</p>
     <h3>如何保留修改？</h3><p>看到“已自动保存”，就能在同一电脑、同一浏览器从原入口恢复上一次进度。点击保存状态可清除记录。开始新课、清理浏览器或换电脑前，请先把重要课件保存成 .haodu 草稿，再从“导入课件”打开。</p>
     <p>导出 PPT 后请用 PowerPoint 或 WPS 复查。其他 .pptx 导入后会按本工具的风格重新排版，保留文字、备注和每页至多一个素材，不能完整还原图表和动画。旧版 .ppt 请先另存为 .pptx。</p>
     <h3>资料留在电脑上</h3><p>生成、预览和导出都可离线使用。仅点击资料来源时需要联网。课堂活动是原创建议，资料不足时使用通用练习，请老师审核后再上课。</p>`);
@@ -79,7 +79,8 @@ async function run(task){
   finally{busy=false;clearTimeout(t);document.body.classList.remove('busy');$('#app').inert=false}
 }
 function handle(a,v){
-  if(['animals','environments','chooseAnimal','chooseEnv','resetPair','allPair','partner','addPartner','removePartner'].includes(a))return Library.act(a,v);
+  if(a.startsWith('shelf')||a==='useTask'||a==='pickTask')return Shelf.act(a,v);
+  if(['animals','environments','chooseAnimal','chooseEnv','resetPair','allPair','partner','addPartner','removePartner','figureTab'].includes(a))return Library.act(a,v);
   switch(a){
     case 'saveInfo':return Recovery.info();
     case 'forget':return Recovery.forget();
@@ -162,7 +163,7 @@ document.addEventListener('drop',ev=>{
 });
 window.addEventListener('beforeunload',e=>{if(S.dirty&&Recovery.unsafe()){e.preventDefault();e.returnValue=''}});
 for(const [k,url] of Object.entries(ART))document.documentElement.style.setProperty('--'+k,'url("'+url+'")');
-for(const [k,url] of Object.entries(ANIMALS))document.documentElement.style.setProperty('--animal-'+k,'url("'+url+'")');
+for(const [k,url] of Object.entries(FIGURES))document.documentElement.style.setProperty('--animal-'+k,'url("'+url+'")');
 $('#top').innerHTML=`<button class="brand" data-act="new" aria-label="昊好读，返回选课">
 <svg viewBox="0 0 60 52" width="50" height="46" fill="none" aria-hidden="true">
 <g stroke="#d77b30" stroke-width="2.6" stroke-linecap="round"><path d="M30 2v4M16 6l3 3M44 6l-3 3M9 15l4 1M51 15l-4 1"/></g>

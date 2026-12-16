@@ -79,6 +79,7 @@ window.Editor = (() => {
   function contentPanel(s){
     const extra=(s.extras||[]).map((t,i)=>['extra'+i,'文字框 '+(i+1),2,t]);
     return `<div class="row between"><strong>编辑第 ${S.index+1} 页</strong>${S.ctx.grade?btn('graph','选课依据','Network','link'):''}</div>
+    ${S.ctx.grade&&S.index>0?btn('pickTask','从任务库更换本页内容','BookOpen','link'):''}
     ${[['title','标题',1],['subtitle','引导语',2],['body','正文',4],...extra,['notes','教师备注',4]].map(([k,l,rows,text])=>
       `<label class="field">${l}${k==='notes'?'<small>不在放映画面显示，导出后会写入备注</small>':''}
       <textarea data-edit="${k}" rows="${rows}" spellcheck="false" maxlength="20000">${esc(text??s[k]??'')}</textarea></label>`).join('')}

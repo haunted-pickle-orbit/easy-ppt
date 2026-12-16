@@ -19,7 +19,7 @@
   const digits = '〇一二三四五六';
   const themes = new Set(['bamboo', 'sunrise', 'indigo', 'peach', 'lake', 'ink',
     'autumn', 'snow', 'sea', 'festival','gala','party','lion','moon','national','pledge','history','service',
-    'watch','river','meadow','paper','science','campus','forest','study','space']);
+    'watch','river','meadow','paper','science','campus','forest','study','space','dusk','court','pond']);
   const defaults = { nature:'paper', poem:'paper', story:'paper', life:'paper',
     science:'science', culture:'paper', literacy:'paper' };
   const text = value => String(value == null ? '' : value).replace(/[\u0000-\u001f]+/g, ' ').trim();
@@ -598,6 +598,13 @@
   scene('forest','林间小路为鸟兽活动留出了空间。',
     '麻雀|小松鼠|小猴子下山|要是你在野外迷了路|树和喜鹊|乌鸦喝水');
 
+  scene('dusk','先看夜色，再读课文里写月亮或星星的词句。','小小的船|静夜思|数星星的孩子|月是故乡明|走月亮|宿建德江|十五夜望月|西江月·夜行黄沙道中|迢迢牵牛星|山居秋暝');
+  scene('court','庭院和书亭提示古代生活情境，人物形象仅供想象。','司马光|王戎不取道旁李|杨氏之子|学弈|古人谈读书|两小儿辩日|人之初|囊萤夜读');
+  scene('river','看水面和垂柳，想象春风中柳条的姿态。','咏柳');
+  scene('sunrise','把目光放回田地，想想农夫原来在做什么。','守株待兔');
+  scene('forest','用林间山路表现人物经过景阳冈的环境。','景阳冈');
+  scene('pond','让荷叶铺在水面上，再观察花、叶和水边的动静。','荷花|荷叶圆圆|江南|池上|小池|晓出净慈寺送林子方');
+  scene('meadow','留出开阔的天空，观察彩虹、云雨和光线的变化。','彩虹|雨点儿|雷雨|暴风雨来临之前');
   function pickScene(ctx) {
     const title=normalized(ctx.title);
     const exact=illustrations.get(title);
@@ -605,6 +612,8 @@
     // 手填课题只在有明确线索时采用专门的风景或节日插画。
     const choices=[
       [/中秋节|中秋赏月|中秋团圆/,'moon','题目明确提到中秋，用圆月和月饼呼应节日。'],
+      [/月光|明月|月牙|弯月|满月|月亮|星星|星空/,'dusk','用夜色衬托月亮和星光。'],
+      [/书童|古人|古代庭院/,'court','庭院与书亭适合表现古代读书的情景。'],
       [/国庆节|国庆庆典/,'national','题目明确提到国庆，用广场和庆典呼应节日。'],
       [/春节|除夕|元宵|春联|迎新春|年味/,'festival','春节灯笼和街景呼应题目中的年节。'],
       [/太空|宇宙|航天|星系|行星/,'space','星空能引出宇宙和航天的话题。'],
@@ -765,7 +774,8 @@
       if(animal==='none'||s===cover)continue;
       const here=global.Library.matches({title:s.subtitle+' '+s.body});
       const partners=global.Library.matches(ctx).filter(k=>k!==animal&&here.includes(k)).slice(0,2);
-      if(global.Library.matches(ctx)[0]===animal&&partners.length)s.design.partners=partners;
+      if(global.Subjects.group(animal)==='动物'&&global.Library.matches(ctx)[0]===animal&&partners.length)
+        s.design.partners=partners.filter(k=>global.Subjects.group(k)==='动物');
     }
     return deck;
   }

@@ -26,7 +26,7 @@ async function main(){
   await shot('units');await click('unit','0');await shot('lessons');
   await page.getByRole('button',{name:/^荷花/}).first().click();
   await shot('topic');await click('graph');await shot('graph');await click('close');
-  assert.equal(await page.locator('.swatch.chosen').getAttribute('data-v'),'lake');
+  assert.equal(await page.locator('.swatch.chosen').getAttribute('data-v'),'pond');
   if(out){
    const example=await page.evaluate(async()=>{
     const deck=Lesson.generate({...S.ctx,count:5});
@@ -60,7 +60,7 @@ async function main(){
    for (const row of Graph.rows){
     if(Lesson.describe(row).matched)exact++;
     for(const count of [4,5,6]){
-     const slides=Lesson.generate({...row,count});
+     const slides=TaskBank.apply(row,Lesson.generate({...row,count}));
      for(const [i,s] of slides.entries()){
       const scene=buildScene(s,i,count);scenes++;stylesUsed.add(s.theme);
       for(const o of scene)if(o.kind==='text'&&o.role!=='page'){

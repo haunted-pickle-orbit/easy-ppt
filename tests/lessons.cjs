@@ -6,7 +6,7 @@ require(root+'/data/textbooks.js');
 require(root+'/src/lesson.js');
 require(root+'/src/graph.js');
 const themes=['indigo','bamboo','peach','lake','sunrise','ink','autumn','snow','sea','festival',
-  'gala','party','lion','moon','national','pledge','history','service','watch','river','meadow','paper','science','campus','forest','study','space'];
+  'gala','party','lion','moon','national','pledge','history','service','watch','river','meadow','paper','science','campus','forest','study','space','dusk','court','pond'];
 const len=s=>Array.from(s).length;
 let decks=0;
 const problems=new Set(), originals=new Set(), activities=new Set(), bodies=new Set();
@@ -72,18 +72,18 @@ const recommendations = {
   snow:['雪地里的小画家','雪孩子','江雪','白桦','雪梅','第一场雪','稚子弄冰'],
   sea:['海上日出','观潮','富饶的西沙群岛','浪花','海滨小城','海底世界','精卫填海','海的女儿'],
   festival:['元日','传统节日','腊八粥','北京的春节'],
-  indigo:['枫桥夜泊','山居秋暝','静夜思'],
+  indigo:['枫桥夜泊','夜色'],dusk:['静夜思','小小的船','十五夜望月','山居秋暝'],
   bamboo:['春夏秋冬','日月潭'],
   ink:['清明','寒食'],
-  lake:['小蝌蚪找妈妈','荷花','小池'],
+  lake:['小蝌蚪找妈妈','小青蛙'],pond:['小池','荷花'],
   sunrise:['乡下人家','田家四季歌'],
   peach:['开满鲜花的小路','找春天'],
   watch:['表里的生物'],river:['小马过河','小公鸡和小鸭子','小虾','鹿角和鹿腿'],
   meadow:['草原','花牛歌','金色的草地','牧场之国'],
   science:['飞向蓝天的恐龙','琥珀','昆虫备忘录'],space:['宇宙生命之谜','太空生活趣事多'],
   paper:['天地人','宝葫芦的秘密（节选）','桂花雨','匆匆'],
-  forest:['猎人海力布','树和喜鹊'],study:['田忌赛马','司马光','学弈'],
-  campus:['大青树下的小学','操场上'],moon:['十五夜望月'],
+  forest:['猎人海力布','树和喜鹊'],study:['田忌赛马','自相矛盾'],court:['司马光','学弈'],
+  campus:['大青树下的小学','操场上'],
   national:['开国大典'],history:['七律·长征'],service:['雷锋叔叔，你在哪里']
 };
 for(const [theme,titles] of Object.entries(recommendations)) for(const title of titles){

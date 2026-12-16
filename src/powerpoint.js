@@ -44,7 +44,7 @@
     for (const key of ['art','page']) if (typeof d[key] === 'boolean') result[key] = d[key];
     if (typeof d.background === 'string' && /^#[a-f0-9]{6}$/i.test(d.background)) result.background = d.background;
     if (typeof d.animal === 'string' && /^[a-z0-9_-]{1,64}$/i.test(d.animal) &&
-        (d.animal === 'none' || !window.ANIMALS || Object.hasOwn(window.ANIMALS, d.animal))) result.animal = d.animal;
+        (d.animal === 'none' || !window.FIGURES || Object.hasOwn(window.FIGURES, d.animal))) result.animal = d.animal;
     if (['left','right'].includes(d.animalSide)) result.animalSide = d.animalSide;
     if (Number.isFinite(d.animalSize)) result.animalSize = d.animalSize;
     for (const [role, box] of Object.entries(d.boxes || {})) {

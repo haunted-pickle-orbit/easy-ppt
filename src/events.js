@@ -200,7 +200,7 @@ window.Events = (() => {
       '以尊重意愿、互相合作收尾。可以在心里想一件小事，不要求公开表态或作出承诺。'));
 
   const list = Object.freeze(entries);
-  const looks = new Set([...list.map(v=>v.theme),'bamboo','sunrise','indigo','peach','lake','ink','autumn','snow','sea','river','meadow','forest','campus','paper','science','study','watch','space']);
+  const looks = new Set([...list.map(v=>v.theme),'bamboo','sunrise','indigo','peach','lake','ink','autumn','snow','sea','river','meadow','forest','campus','paper','science','study','watch','space','dusk','court','pond']);
   const countFor = ctx => [4,5,6].includes(Number(ctx.count)) ? Number(ctx.count) : 5;
   const asText = v => typeof v === 'string' ? v : '';
   const labelFor = id => {

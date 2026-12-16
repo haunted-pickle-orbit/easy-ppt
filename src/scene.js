@@ -1,5 +1,8 @@
 // 预览与 OOXML 使用相同的场景和分行算法，避免投影时让素材遮住课文。
 window.styles = {
+  pond:['荷塘清影','#154535','#236752','#e2f0df','#fcf8f0'],
+  dusk:['星河夜色','#253664','#3b527d','#dfe6f5','#fbf6ef'],
+  court:['古韵庭院','#3e3a2f','#745431','#f3e6cf','#faf6ee'],
   river:['清溪河岸','#184743','#196858','#dcf0e2','#fbf7f0'],
   meadow:['青青牧场','#254b26','#466919','#e9f1d1','#fcf8f1'],
   forest:['林间小径','#1a432c','#396239','#deedda','#fbf6ee'],
@@ -28,7 +31,7 @@ window.styles = {
   history:['红船故事','#73211d','#8e3a25','#f4ddc7','#fff5e8'],
   service:['致敬军人','#224636','#436338','#e5ead9','#fcf9f1']
 };
-window.themeUsage={river:'河流 · 溪水',meadow:'草地 · 牧场',forest:'森林 · 树木',campus:'校园 · 操场',paper:'识字 · 精读',watch:'怀表 · 齿轮',science:'科普 · 观察',study:'古文 · 历史',space:'宇宙 · 航天',
+window.themeUsage={pond:'荷塘 · 水面',dusk:'星空 · 望月',court:'文言文 · 庭院',river:'河流 · 溪水',meadow:'草地 · 牧场',forest:'森林 · 树木',campus:'校园 · 操场',paper:'识字 · 精读',watch:'怀表 · 齿轮',science:'科普 · 观察',study:'古文 · 历史',space:'宇宙 · 航天',
   bamboo:'青山 · 写景',ink:'古诗 · 山水',sunrise:'田野 · 村庄',peach:'桃花 · 春景',lake:'池塘 · 荷叶',indigo:'月夜 · 想象',
   autumn:'秋景 · 丰收',snow:'冬日 · 雪景',sea:'海洋 · 日出',festival:'春节晚会',gala:'元旦晚会',party:'元旦联欢',lion:'春节联欢',moon:'中秋节',national:'国庆节',pledge:'小学生宣誓',history:'党史学习',service:'爱国主题班会'};
 window.buildScene = (() => {
@@ -79,11 +82,11 @@ window.buildScene = (() => {
       if(d.art===false)return;
       if(ART[t]){
         // Remove clear sky before fitting the lower strip. Preserve faces and dials.
-        const top=t==='watch'?0:Math.min(.28,1-h*3/1280);
+        const top=t==='watch'||Subjects.group(d.animal)==='日月天气'&&t!=='dusk'?0:Math.min(.28,1-h*3/1280);
         const w=t==='watch'?Math.min(1280,h*3):1280;
         output.push({kind:'landscape',src:ART[t],x:(1280-w)/2,y,w,h,crop:{top}});
       }
-      output.push(...Library.figures(d,s.layout,s.media));
+      output.push(...Library.figures(d,s.layout,s.media,t));
     };
     const cover=s.layout==='cover', end=s.layout==='end', m=s.media;
     const pageNo=()=>{

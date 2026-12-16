@@ -3,7 +3,7 @@ global.window=global;
 require('../src/events.js');
 const {list,generate,fits}=Events;
 const ids=['gala','party','festival','lion','moon','national','pledge','history','service'];
-const themes=[...ids,'bamboo','sunrise','indigo','peach','lake','ink','autumn','snow','sea','river','meadow','forest','campus','paper','science','study','watch','space'];
+const themes=[...ids,'bamboo','sunrise','indigo','peach','lake','ink','autumn','snow','sea','river','meadow','forest','campus','paper','science','study','watch','space','dusk','court','pond'];
 assert.deepEqual(list.map(event=>event.id),ids);
 const length=s=>Array.from(s).length;
 let checks=0;

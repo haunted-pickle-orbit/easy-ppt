@@ -2,6 +2,32 @@
 #localSave:before{content:"";width:8px;height:8px;background:#4e9561;border-radius:50%}
 #localSave:is([data-save-state=failed],[data-save-state=conflict]){color:#a23723}
 #localSave:not([data-save-state=saved]):before{background:currentColor}
+.shelfTabs{display:flex;flex-wrap:wrap;gap:5px 8px;border-bottom:1px solid #d5ddcf;padding-bottom:12px;margin-bottom:14px}
+.shelfTabs button{border-radius:8px;min-height:38px;font-size:16px;padding:0 11px}
+.shelfTabs button[aria-pressed=true]{background:#205a42;color:white;font-weight:bold}
+.shelfTabs button:hover{box-shadow:inset 0 0 0 1px #205a42}
+.shelfSearch{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px;margin-bottom:16px}
+.shelfSearch select,.shelfSearch input{font-size:16px;min-width:0;width:100%}
+.shelfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-height:48vh;overflow:auto;scrollbar-width:thin;padding:3px 6px 5px 3px;margin-bottom:10px}
+.shelfCard{border:1px solid #ccd4c9;background:white;text-align:left;padding:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;border-radius:12px}
+.shelfCard:hover,.taskPick:hover{border-color:#327653;background:#eff6eb}
+.shelfCard strong{font:700 21px/1.35 var(--serif)}
+.shelfCard span{font-size:15px;line-height:1.5}
+.shelfCard div{font-size:14px;color:#516457;white-space:pre-line;border-top:1px solid #dde3d9;margin-top:7px;padding-top:7px;line-height:1.6;width:100%}
+.shelfGrid.tasks{max-height:57vh}
+.tasks small{color:#976129;background:#f8eedc;border-radius:6px;padding:0 8px}
+.taskPick{display:flex;width:100%;border:1px solid #bdcbbd;gap:10px;padding:12px 14px;border-radius:10px;background:#f2f6ed;text-align:left;margin-bottom:14px}
+.taskPick span{font-size:15px}
+.taskPick svg:last-child{margin-left:auto}
+.animals.backdrops{grid-template-columns:repeat(4,minmax(0,1fr))}
+.backdrops .animalTile i{border-radius:7px;background-color:#faf7f1}
+@media(max-width:760px){
+ .shelfGrid,.animals.backdrops{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shelfCard{padding:10px}.shelfCard strong{font-size:17px}.shelfCard span{font-size:14px}
+ .shelfTabs{gap:4px}.shelfTabs button{padding:0 8px;font-size:14px;min-height:32px}
+ .shelfSearch{grid-template-columns:1fr 1fr}.shelfSearch input{grid-column:span 2}.shelfSearch small{display:none}
+ .taskPick strong{font-size:15px;white-space:nowrap}.taskPick span{font-size:13px}
+}
 .pairBox{display:grid;grid-template-columns:1.18fr 1fr;gap:20px;align-items:center;margin:9px 0 20px}
 .pickers,.figureOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pickers button{border-radius:12px;padding:9px;border:1px solid #b8cbbd;background:#fff;min-height:78px;justify-content:flex-start;text-align:left;gap:10px;color:#587162;font:15px/1.5 "Microsoft YaHei",sans-serif}

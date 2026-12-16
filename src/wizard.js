@@ -35,7 +35,7 @@ window.Wizard = (() => {
         <div class="row between"><strong>教学目标</strong>${btn('graph','查看选课依据','Network','link')}</div>
         <div class="goals">${list.map((item,i)=>`<button data-act="goal" data-v="${i}" aria-pressed="${c.goal===item}" class="option ${c.goal===item?'chosen':''}">${icon(c.goal===item?'CheckCircle2':'BookText',19)}${esc(item)}</button>`).join('')}</div>
         <label class="field">我的教学目标<input id="ownGoal" data-context="goal" maxlength="44" value="${esc(c.goal)}" placeholder="也可以在这里自己写目标"></label>
-        ${Library.wizard(c)}
+        ${Shelf.wizard(c)}${Library.wizard(c)}
         <label class="field">课堂主问题<input data-context="focus" maxlength="42" value="${esc(c.focus||'')}" placeholder="留空则使用教学建议"></label>
         <details ${c.excerpt?'open':''}><summary>补充课文片段或课堂材料（选填）</summary>
         <p>粘贴本课的一段话，系统选择其中一句用于课堂朗读，较长的句子会节选。请先核对原文。</p>
@@ -52,6 +52,7 @@ window.Wizard = (() => {
       <div class="footer">${n?btn('back','上一步','ArrowLeft','plain'):''}
       ${n<4?btn('search','直接搜索课文','Search','link search'):btn('next',n===4?'下一步，选页数':'生成 '+S.ctx.count+' 页课件',n===4?'ArrowRight':'BookOpen','primary')}
       ${!n?btn('events','节日与班会','Presentation','link eventsLink'):''}
+      ${!n?btn('shelf','素材与任务库','BookOpen','link'):''}
       ${S.slides.length?btn('resume','回到已有课件','Undo2','plain'):''}</div></section>`;
   }
   function search(){
@@ -73,7 +74,7 @@ window.Wizard = (() => {
        <p>${d.matched?'匹配到本课的原创教学设计。':'使用对应年级和课文类型的通用活动。'}课堂问题和练习都是教学建议，请对照纸质课本核对。</p>
        ${d.sourceUrl&&/^https:\/\//.test(d.sourceUrl)?'<p>'+sourceLink({source:d.sourceUrl},esc(d.source))+'</p>':''}
        <p>推荐环境为“${esc(styles[d.theme]?.[0])}”。${esc(Lesson.reason(c))}</p>
-       ${Library.matches(c).length?'<p>课文相关动物包括'+Library.matches(c).map(k=>Library.names[k]).join('、')+'，可在动物库里切换。</p>':''}
+       ${Library.matches(c).length?'<p>可选配图包括'+Library.matches(c).map(k=>Library.names[k]).join('、')+'。人物为示意形象。</p>':''}
        ${related.length?'<h3>相近的阅读练习</h3>'+related.map(v=>'<p>'+esc(Graph.gradeName(v.grade)+v.term+'册 · '+v.unit+'《'+v.title+'》')+'<br>'+esc(v.focus)+'</p>').join(''):''}`);
   }
   function pick(row){
@@ -113,7 +114,7 @@ window.Wizard = (() => {
       case 'next':
         if(S.step===4){c.goal=c.goal.trim()||Lesson.goals(c)[0];return show(5)}
         if(S.slides.length&&S.changed&&!confirm('重新生成会替换正在编辑的课件，包括素材。要继续吗？'))return;
-        S.slides=Lesson.generate(c);S.index=0;S.original={...c};S.changed=false;S.dirty=true;
+        S.slides=TaskBank.apply(c,Lesson.generate(c),c.taskId);S.index=0;S.original={...c};S.changed=false;S.dirty=true;
         Disk.gc(S.slides);return show(6);
     }
   }

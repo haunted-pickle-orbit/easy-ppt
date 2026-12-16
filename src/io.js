@@ -51,7 +51,7 @@ window.Disk = (() => {
     });
     return result;
   }
-  const fields=['grade','term','unitIndex','unit','title','kind','focus','id','goal','theme','excerpt','count','edition','group','eventId','host','animal'];
+  const fields=['grade','term','unitIndex','unit','title','kind','focus','id','goal','theme','excerpt','count','edition','group','eventId','host','animal','taskId'];
   function context(ctx) {
     const copy={};
     for(const k of fields){
