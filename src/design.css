@@ -1,0 +1,79 @@
+/* 场景选择和单页设计沿用选课向导的色板。 */
+.themes{grid-template-columns:repeat(5,1fr);row-gap:18px}
+.themes .swatch{height:108px;background-size:100% 61%;padding-top:9px}
+.swatch small{display:block;font:14px/1.5 "Microsoft YaHei",sans-serif;margin-top:2px}
+.activityList,.eventForm{width:min(92%,1100px);margin:24px auto;padding-bottom:200px}
+.activityList h1,.eventForm h1{text-align:center;font:700 clamp(30px,3.3vw,50px)/1.3 var(--serif);letter-spacing:.05em}
+.activityList .lead,.eventForm .lead{text-align:center;margin:7px 0 26px;font-size:20px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.gallery button,.eventArt{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start;background-position:center bottom;background-size:100% auto;background-repeat:no-repeat;border:1px solid #c9c7ba;padding:19px 10px;border-radius:15px;background-color:#fffcf7;min-height:164px}
+.gallery button:hover,.gallery button:focus-visible{border-color:#397655;box-shadow:0 6px 16px #2445311a}
+.gallery strong,.eventArt strong{font:700 23px/1.35 var(--serif)}
+.gallery small,.eventArt small{font-size:15px}
+.evSetup{display:grid;grid-template-columns:1fr 1fr;gap:52px;max-width:930px;margin:0 auto;align-items:start}
+.evSetup .field:first-child{margin-top:0}
+.eventArt{height:215px;padding-top:33px;margin-bottom:20px}
+.eventArt strong{font-size:30px}
+.countRow{display:flex;gap:14px;margin:10px 0 18px}
+.countRow button{flex:1}
+.evSetup .primary{width:100%;padding:15px;font-size:20px}
+.lengthTip{color:#9f4425;line-height:1.6}
+.tabHeader,.tabs,.layoutOptions{display:grid;gap:6px}
+.tabs{grid-template-columns:1fr 1fr;border-radius:10px;padding:4px;background:#eef2ec;margin-bottom:13px}
+.tabs button,.layoutOptions button{padding:8px 0;font-size:15px;border-radius:8px}
+.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #001d1226;font-weight:bold;color:var(--green)}
+.canvasbar{display:flex;gap:17px;align-items:center;margin:0 0 7px;min-height:36px;flex-wrap:wrap}
+.canvasbar button{min-height:32px;font-size:15px;text-decoration:none;font-weight:bold;gap:6px}
+.canvasbar small{margin-left:auto}
+.grip,.mover{display:none}
+#preview [data-object]{cursor:move;touch-action:none;outline:1px dashed transparent;outline-offset:-1px}
+#preview [data-object]:hover,#preview [data-object].moving,#preview [data-active=true]{outline:2px dashed #18784c;background-color:#5ca2730d}
+#preview [data-object].moving{z-index:5}
+#preview [data-object]:hover .grip,#preview [data-active=true] .grip{display:block;position:absolute;bottom:0;right:0;width:14px;height:14px;cursor:nwse-resize;background:#1b764a;border:1px solid #fff;border-radius:3px;touch-action:none}
+#preview [data-object] img{pointer-events:none}
+#preview [data-object]:hover .mover,#preview [data-active=true] .mover{display:block;position:absolute;top:0;left:0;padding:4px 9px;background:#1d6049;color:#fff;border-radius:0 0 5px 0;cursor:move;font:13px/1.4 'Microsoft YaHei',sans-serif;touch-action:none}
+#preview .medium.video video,#preview .medium.audio audio{cursor:default}
+#preview .zones{z-index:6}
+.designPanel{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.designPanel select,.designPanel input,.designPanel textarea{font-size:15px;line-height:1.45;padding:7px 8px}
+.designPanel input[type=color]{padding:1px;width:36px;height:33px;flex-shrink:0;cursor:pointer}
+.switches,.switches label,.fontbar label,.fontbar{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.switches{justify-content:space-between}
+.switches input[type=checkbox]{width:17px;height:17px;margin:0;cursor:pointer;accent-color:var(--green)}
+.designPanel .link{font-size:14px;gap:5px}
+.layoutOptions{grid-template-columns:repeat(3,1fr)}
+.layoutOptions button{border:1px solid #d2dbd2;font-size:14px;white-space:nowrap}
+.layoutOptions button[aria-pressed=true]{background:#e5f2e5;color:#175034;border-color:#3d7958;font-weight:bold}
+.layoutOptions button:hover{border-color:var(--green)}
+.typeset,.coords{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.coords label{min-width:0;font-size:13px;color:#5c6c60}
+.coords input{margin-top:4px;padding:7px 4px;color:var(--pine)}
+.fontbar select{flex:1}
+.fontbar input[type=number]{width:74px}
+.groupTitle{border-top:1px solid #dfdfd4;padding-top:7px}
+.buttons .plain{width:100%;padding:8px;min-height:34px}
+@media(min-width:1101px){
+ .editing .edit{max-height:calc(100vh - 159px);overflow:auto;scrollbar-width:thin}
+ .editing .desk{grid-template-columns:clamp(145px,12vw,215px) minmax(0,1fr) clamp(310px,25vw,390px)}
+}
+@media(max-width:940px){
+ .gallery{grid-template-columns:1fr 1fr}
+ .evSetup{gap:22px}
+ .activityList h1,.eventForm h1{margin-top:15px}
+ .themes{grid-template-columns:repeat(3,1fr)}
+ .canvasbar{gap:8px 13px}
+ .canvasbar small{display:none}
+}
+@media(max-width:650px){
+ .gallery,.evSetup{grid-template-columns:1fr;gap:12px}
+ .gallery button,.eventArt{background-size:100% 70%;min-height:157px}
+ .activityList,.eventForm{max-width:430px}
+ .themes .swatch{height:98px;font-size:16px}
+ .swatch small{font-size:12px}
+ .w0 .footer{gap:6px 18px}
+ .w0 .footer button{padding:4px;gap:5px}
+ .designPanel .link{font-size:13px}
+ .canvasbar .link{font-size:14px}
+ .eventForm .lead,.activityList .lead{font-size:16px}
+}
+@media(max-width:390px){.themes{grid-template-columns:1fr 1fr}}

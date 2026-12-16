@@ -16,7 +16,6 @@ window.Wizard = (() => {
     return `<button class="choice" data-act="${a}" data-v="${esc(id)}">${index?`<i class="num c${(index-1)%6}">${index}</i>`:''}<span>${esc(title)}${extra?`<small>${esc(extra)}</small>`:''}</span>${icon('ChevronRight',23)}</button>`;
   }
   const book=()=>Graph.book(S.ctx.grade,S.ctx.term);
-  const themeButtons=()=>Object.entries(styles).map(([t,[name]])=>`<button data-act="theme" data-v="${t}" class="swatch ${S.ctx.theme===t?'chosen':''}" aria-pressed="${S.ctx.theme===t}"><span>${name}</span>${Lesson.recommend(S.ctx)===t?'<b>推荐</b>':''}</button>`).join('');
   const sourceLink=(b,label='目录来源')=>b&&/^https:\/\//.test(b.source)?`<a href="${esc(b.source)}" target="_blank" rel="noopener noreferrer">${label}</a>`:'';
   function page(){
     const c=S.ctx,b=book(),current=S.step;
@@ -36,15 +35,14 @@ window.Wizard = (() => {
         <div class="row between"><strong>教学目标</strong>${btn('graph','查看选课依据','Network','link')}</div>
         <div class="goals">${list.map((item,i)=>`<button data-act="goal" data-v="${i}" aria-pressed="${c.goal===item}" class="option ${c.goal===item?'chosen':''}">${icon(c.goal===item?'CheckCircle2':'BookText',19)}${esc(item)}</button>`).join('')}</div>
         <label class="field">我的教学目标<input id="ownGoal" data-context="goal" maxlength="44" value="${esc(c.goal)}" placeholder="也可以在这里自己写目标"></label>
-        <div class="row between"><strong>课件风格</strong><small>已按课题和内容推荐，可自行更换</small></div>
-        <div class="themes">${themeButtons()}</div>
+        ${Library.wizard(c)}
         <label class="field">课堂主问题<input data-context="focus" maxlength="42" value="${esc(c.focus||'')}" placeholder="留空则使用教学建议"></label>
         <details ${c.excerpt?'open':''}><summary>补充课文片段或课堂材料（选填）</summary>
         <p>粘贴本课的一段话，系统选择其中一句用于课堂朗读，较长的句子会节选。请先核对原文。</p>
         <textarea data-context="excerpt" rows="4" maxlength="5000" placeholder="在此粘贴，不会上传">${esc(c.excerpt||'')}</textarea></details></div>`;
       }
       case 5:return `<div class="choices counts">${[4,5,6].map((n,i)=>`<button class="choice ${c.count===n?'chosen':''}" data-act="count" data-v="${n}" aria-pressed="${c.count===n}"><span>${n} 页<small>${['精简练习','常规短课 · 推荐','多一次活动'][i]}</small></span>${c.count===n?icon('CheckCircle2',24):''}</button>`).join('')}</div>
-      <p class="summary">${esc(c.goal)}　·　${esc(styles[c.theme][0])}</p>`;
+      <p class="summary">${esc(c.goal)}　·　${Library.selected(c)==='none'?'':Library.names[Library.selected(c)]+' ＋ '}${esc(styles[c.theme][0])}</p>`;
     }
   }
   function render(){
@@ -53,6 +51,7 @@ window.Wizard = (() => {
       <p class="lead">${n?esc(trail()):'选择年级，开始制作语文课件。'}</p>${page()}
       <div class="footer">${n?btn('back','上一步','ArrowLeft','plain'):''}
       ${n<4?btn('search','直接搜索课文','Search','link search'):btn('next',n===4?'下一步，选页数':'生成 '+S.ctx.count+' 页课件',n===4?'ArrowRight':'BookOpen','primary')}
+      ${!n?btn('events','节日与班会','Presentation','link eventsLink'):''}
       ${S.slides.length?btn('resume','回到已有课件','Undo2','plain'):''}</div></section>`;
   }
   function search(){
@@ -73,7 +72,8 @@ window.Wizard = (() => {
        <h3>选课依据</h3><p>${r?esc(b.edition)+'　'+sourceLink(b):'课题由老师填写。'} ${c.group?'所属课题为《'+esc(c.group)+'》。':''}</p>
        <p>${d.matched?'匹配到本课的原创教学设计。':'使用对应年级和课文类型的通用活动。'}课堂问题和练习都是教学建议，请对照纸质课本核对。</p>
        ${d.sourceUrl&&/^https:\/\//.test(d.sourceUrl)?'<p>'+sourceLink({source:d.sourceUrl},esc(d.source))+'</p>':''}
-       <p>推荐风格为“${esc(styles[d.theme]?.[0])}”。</p>
+       <p>推荐环境为“${esc(styles[d.theme]?.[0])}”。${esc(Lesson.reason(c))}</p>
+       ${Library.matches(c).length?'<p>课文相关动物包括'+Library.matches(c).map(k=>Library.names[k]).join('、')+'，可在动物库里切换。</p>':''}
        ${related.length?'<h3>相近的阅读练习</h3>'+related.map(v=>'<p>'+esc(Graph.gradeName(v.grade)+v.term+'册 · '+v.unit+'《'+v.title+'》')+'<br>'+esc(v.focus)+'</p>').join(''):''}`);
   }
   function pick(row){

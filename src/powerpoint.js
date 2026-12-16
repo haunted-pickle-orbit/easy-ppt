@@ -16,6 +16,13 @@
   const heading = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const roles = ['title', 'subtitle', 'body'];
   const font = '微软雅黑';
+  const fonts = [font, '楷体', '宋体', '黑体'];
+  const extraRole = /^extra([0-7])$/;
+  const mediaPosition = /^EasyPPT:(left|right|bottom)$/;
+  const decoration = /^EasyPPT:(?:landscape|animal:[a-z0-9_-]+)$/i;
+  const layouts = ['cover', 'activity', 'end', 'reading', 'columns', 'simple'];
+  const designNS = 'urn:haodu:slide-design:v1';
+  const designURI = '{9D610BAC-22DF-4237-A424-A23D71CE9A90}';
   const emu = px => Math.round(px * 9525);
   const color = value => /^#[a-f0-9]{6}$/i.test(value) ? value.slice(1).toUpperCase() : '243742';
   const xml = value => String(value ?? '').replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
@@ -30,6 +37,57 @@
   const colorMap = '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>';
   const inheritColors = '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>';
   const relPath = path => path.replace(/([^/]+)$/, '_rels/$1.rels');
+
+  // Keep the standalone writer usable by tools that supply their own buildScene.
+  function standaloneDesign(d) {
+    const result = {};
+    for (const key of ['art','page']) if (typeof d[key] === 'boolean') result[key] = d[key];
+    if (typeof d.background === 'string' && /^#[a-f0-9]{6}$/i.test(d.background)) result.background = d.background;
+    if (typeof d.animal === 'string' && /^[a-z0-9_-]{1,64}$/i.test(d.animal) &&
+        (d.animal === 'none' || !window.ANIMALS || Object.hasOwn(window.ANIMALS, d.animal))) result.animal = d.animal;
+    if (['left','right'].includes(d.animalSide)) result.animalSide = d.animalSide;
+    if (Number.isFinite(d.animalSize)) result.animalSize = d.animalSize;
+    for (const [role, box] of Object.entries(d.boxes || {})) {
+      if (!box || !(roles.includes(role) || role === 'media' || extraRole.test(role))) continue;
+      const props = {};
+      for (const key of ['x','y','w','h','size']) if (Number.isFinite(box[key])) props[key] = box[key];
+      if (fonts.includes(box.font)) props.font = box.font;
+      if (typeof box.color === 'string' && /^#[a-f0-9]{6}$/i.test(box.color)) props.color = box.color;
+      if (['left','center','right'].includes(box.align)) props.align = box.align;
+      if (typeof box.bold === 'boolean') props.bold = box.bold;
+      (result.boxes ??= {})[role] = props;
+    }
+    return result;
+  }
+
+  // This extension contains presentation settings only. Classroom content stays
+  // in the editable drawing shapes, speaker notes and embedded media.
+  function designExtension(slide) {
+    if (!layouts.includes(slide.layout) || !/^[a-z][a-z0-9_-]{0,31}$/i.test(slide.theme || '')) return '';
+    if (window.styles && !Object.hasOwn(window.styles, slide.theme)) return '';
+    const clean = typeof window.cleanDesign === 'function' ? window.cleanDesign : standaloneDesign;
+    const design = clean(slide.design || {});
+    return `<p:extLst><p:ext uri="${designURI}"><hd:design xmlns:hd="${designNS}" ` +
+      `theme="${xml(slide.theme)}" layout="${slide.layout}" settings="${xml(JSON.stringify(design))}"/>` +
+      '</p:ext></p:extLst>';
+  }
+
+  function readDesign(doc) {
+    const root = doc.documentElement;
+    for (const marker of doc.getElementsByTagNameNS(designNS, 'design')) {
+      const ext = marker.parentElement, list = ext?.parentElement;
+      if (list?.parentElement !== root || list.localName !== 'extLst' || ext.localName !== 'ext' ||
+          ext.namespaceURI !== root.namespaceURI || list.namespaceURI !== root.namespaceURI ||
+          attr(ext, 'uri') !== designURI) continue;
+      const theme = attr(marker, 'theme'), layout = attr(marker, 'layout');
+      const raw = attr(marker, 'settings');
+      if (raw.length > 16384 || !/^[a-z][a-z0-9_-]{0,31}$/i.test(theme) || !layouts.includes(layout)) continue;
+      try {
+        const design = JSON.parse(raw);
+        if (design && typeof design === 'object' && !Array.isArray(design)) return {theme, layout, design};
+      } catch { /* A missing or damaged extension must not prevent reading the visible slide. */ }
+    }
+  }
 
   function transform({ x, y, w, h, rotate }) {
     if (![x, y, w, h].every(Number.isFinite) || w < 0 || h < 0) throw Error('课件中有无效的位置或尺寸。');
@@ -56,40 +114,68 @@
     return rect;
   }
 
-  function textBox(o) {
+  // Use paragraphs for intentional newlines and soft breaks for visual wrapping.
+  // Otherwise narrowing a text box once would freeze its line breaks on import.
+  function textRows(rendered, input) {
+    const lines = String(rendered ?? '').split(/\r\n?|\n/);
+    const plain = () => lines.map(line => [line]);
+    if (typeof input !== 'string') return plain();
+    const source = input.replace(/\r\n?/g, '\n');
+    const groups = [[]];
+    let offset = 0;
+    for (const line of lines) {
+      if (!source.startsWith(line, offset)) return plain();
+      groups.at(-1).push(line);
+      offset += line.length;
+      if (source[offset] === '\n') {
+        offset++;
+        groups.push([]);
+      }
+    }
+    return offset === source.length ? groups : plain();
+  }
+
+  function textBox(o, source) {
     const align = { left: 'l', center: 'ctr', right: 'r' }[o.align] || 'l';
     const points = Math.round(o.size * 75);
     const line = Math.round(points * 1.35);
     const props = `lang="zh-CN" sz="${points}" b="${o.bold ? 1 : 0}"`;
-    const chars = `${solid(o.color)}<a:latin typeface="${font}"/><a:ea typeface="${font}"/>`;
-    const para = text => `<a:p><a:pPr marL="0" indent="0" algn="${align}">` +
+    const face = fonts.includes(o.font) ? o.font : font;
+    const chars = `${solid(o.color)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/>`;
+    const style = `<a:rPr ${props}>${chars}</a:rPr>`;
+    const run = text => `<a:r>${style}<a:t>${xml(text)}</a:t></a:r>`;
+    const para = lines => `<a:p><a:pPr marL="0" indent="0" algn="${align}">` +
       `<a:lnSpc><a:spcPts val="${line}"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef>` +
       '<a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>' +
-      `<a:r><a:rPr ${props}>${chars}</a:rPr><a:t>${xml(text)}</a:t></a:r><a:endParaRPr ${props}/></a:p>`;
+      lines.map(run).join(`<a:br>${style}</a:br>`) + `<a:endParaRPr ${props}>${chars}</a:endParaRPr></a:p>`;
     return '<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr">' +
-      '<a:noAutofit/></a:bodyPr><a:lstStyle/>' + String(o.text ?? '').split(/\r\n?|\n/).map(para).join('') + '</p:txBody>';
+      '<a:noAutofit/></a:bodyPr><a:lstStyle/>' + textRows(o.text, source).map(para).join('') + '</p:txBody>';
   }
 
-  function nativeShape(o, id) {
+  function nativeShape(o, id, slide) {
     const text = o.kind === 'text';
-    const name = roles.includes(o.role) ? 'EasyPPT:' + o.role : (text ? 'EasyPPT:label' : o.kind) + ' ' + id;
+    const extra = extraRole.exec(o.role);
+    const named = text && (roles.includes(o.role) || extra);
+    const source = extra ? slide.extras?.[extra[1]] : (named ? slide[o.role] : undefined);
+    const name = named ? 'EasyPPT:' + o.role : (text ? 'EasyPPT:label' : o.kind) + ' ' + id;
     const fill = text ? '<a:noFill/>' : solid(o.fill);
     return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr${text ? ' txBox="1"' : ''}/>` +
       `<p:nvPr/></p:nvSpPr><p:spPr>${transform(o)}${geometry(o)}${fill}${noLine}</p:spPr>` +
-      (text ? textBox(o) : '') + '</p:sp>';
+      (text ? textBox(o, source) : '') + '</p:sp>';
   }
 
   // Both file relationships point to the same embedded bytes. The image is a local, clickable poster.
-  function picture(o, id, name, poster, track, position) {
+  function picture(o, id, name, poster, track, tag) {
     const action = track ? '<a:hlinkClick r:id="" action="ppaction://media"/>' : '';
     const media = track ? `<a:${track.type}File r:link="${track.file}"/><p:extLst>` +
       '<p:ext uri="{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}">' +
       `<p14:media xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" r:embed="${track.embed}"/>` +
       '</p:ext></p:extLst>' : '';
-    const label = position ? ` title="EasyPPT:${xml(position)}"` : '';
+    const label = tag ? ` title="EasyPPT:${xml(tag)}"` : '';
+    const crop=o.crop?`<a:srcRect l="${Math.round((o.crop.left||0)*100000)}" r="${Math.round((o.crop.right||0)*100000)}" t="${Math.round((o.crop.top||0)*100000)}"/>`:'';
     return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${xml(name)}"${label}>${action}</p:cNvPr>` +
       `<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr>${media}</p:nvPr></p:nvPicPr>` +
-      `<p:blipFill><a:blip r:embed="${poster}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+      `<p:blipFill><a:blip r:embed="${poster}"/>${crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
       `<p:spPr>${transform(o)}${rect}${noLine}</p:spPr></p:pic>`;
   }
 
@@ -228,9 +314,12 @@
       const scene = window.buildScene(slide, i, slides.length);
       for (const [k, o] of scene.entries()) {
         const id = k + 2;
-        if (o.kind === 'landscape') {
-          const image = pkg.graphic(o.src || window.SCENERY);
-          shapes += picture(o, id, 'EasyPPT:landscape', link('image', image));
+        if (o.kind === 'landscape' || o.kind === 'animal') {
+          const animal = o.kind === 'animal';
+          const tag = animal ? 'animal:' + o.key : 'landscape';
+          const image = pkg.graphic(animal ? o.src : o.src || window.SCENERY);
+          // PowerPoint lets users rename pictures. Retain the tag in the title as well.
+          shapes += picture(o, id, 'EasyPPT:' + tag, link('image', image), null, tag);
         } else if (o.kind === 'media') {
           const {file, name, type} = slide.media;
           const ext = extOf(name || file.name);
@@ -244,13 +333,13 @@
           if (track) timing = playback(type, id);
           hasMedia = true;
         } else {
-          shapes += nativeShape(o, id);
+          shapes += nativeShape(o, id, slide);
         }
       }
       if (slide.media && !hasMedia) throw Error(`第 ${n} 页没有给媒体留出位置，调整布局后再试。`);
       const path = `ppt/slides/slide${n}.xml`;
       const notes = `ppt/notesSlides/notesSlide${n}.xml`;
-      pkg.part(path, 'slide', `<p:sld ${namespaces}>${tree(shapes)}${inheritColors}${timing}</p:sld>`);
+      pkg.part(path, 'slide', `<p:sld ${namespaces}>${tree(shapes)}${inheritColors}${timing}${designExtension(slide)}</p:sld>`);
       pkg.rels(path, refs);
       pkg.part(notes, 'notesSlide', `<p:notes ${namespaces}>` +
         tree(notePlaceholder('sldImg', 2) + notePlaceholder('body', 3, slide.notes)) + inheritColors + '</p:notes>');
@@ -321,20 +410,28 @@
     return {read, documentPart, links};
   }
 
-  function paragraphs(node) {
-    return all(node, 'p').map(p => Array.from(p.children).map(run => {
-      if (run.localName === 'br') return '\n';
+  function paragraphs(node, own = false) {
+    const value = all(node, 'p').map(p => Array.from(p.children).map(run => {
+      if (run.localName === 'br') return own ? '' : '\n';
       return all(run,'t').map(t => t.textContent).join('');
-    }).join('')).join('\n').trim();
+    }).join('')).join('\n');
+    return own ? value : value.trim();
   }
 
-  function slideText(doc, page) {
-    const title = [], subtitle = [], body = [], loose = [];
+  function slideText(doc, page, own) {
+    const title = [], subtitle = [], body = [], loose = [], extras = [];
     for (const shape of all(doc,'sp')) {
       if (shape.closest('Fallback')) continue;
-      const text = paragraphs(one(shape,'txBody'));
-      if (!text) continue;
       const name = attr(one(shape,'cNvPr'),'name');
+      const text = paragraphs(one(shape,'txBody'), own && name.startsWith('EasyPPT:'));
+      const extra = name.startsWith('EasyPPT:') && extraRole.exec(name.slice(8));
+      if (extra) {
+        const index = Number(extra[1]);
+        while (extras.length <= index) extras.push('');
+        extras[index] = text;
+        continue;
+      }
+      if (!text) continue;
       const type = attr(one(shape,'ph'),'type');
       if (name.startsWith('EasyPPT:label ') || ['hdr','ftr','sldNum','dt'].includes(type)) continue;
       if (name === 'EasyPPT:title' || ['title','ctrTitle'].includes(type)) title.push(text);
@@ -343,8 +440,8 @@
       else loose.push(text);
     }
     if (!title.length && loose.length) title.push(loose.shift());
-    for (const row of all(doc,'tr')) loose.push(all(row,'tc').map(paragraphs).join('  '));
-    return {title:title.join(' ') || `第 ${page} 页`, subtitle:subtitle.join(' '), body:body.concat(loose).join('\n')};
+    for (const row of all(doc,'tr')) loose.push(all(row,'tc').map(cell => paragraphs(cell)).join('  '));
+    return {title:title.join(' ') || (own ? '' : `第 ${page} 页`), subtitle:subtitle.join(' '), body:body.concat(loose).join('\n'), extras};
   }
 
   function mediaFrame(pic, pageWidth, pageHeight) {
@@ -357,7 +454,7 @@
       frame.height = h / 9525;
     }
     const label = attr(one(pic,'cNvPr'),'title');
-    const match = /^EasyPPT:(left|right|bottom)$/.exec(label);
+    const match = mediaPosition.exec(label);
     const x = (+attr(off,'x') + w / 2) / pageWidth;
     const y = (+attr(off,'y') + h / 2) / pageHeight;
     if (match) frame.position = match[1];
@@ -369,10 +466,12 @@
   async function slideMedia(doc, rels, read, pageWidth, pageHeight, warn) {
     const choices = [];
     for (const pic of all(doc, 'pic')) {
-      const name = attr(one(pic,'cNvPr'),'name');
-      if (name === 'EasyPPT:landscape') continue;
+      const props = one(pic, 'cNvPr');
+      const name = attr(props, 'name'), label = attr(props, 'title');
       const player = one(pic, 'videoFile') || one(pic, 'audioFile') || one(pic,'wavAudioFile');
       const media = one(pic, 'media');
+      // Older decks only mark the landscape in the object name. Explicit media always wins.
+      if (!player && !media && !mediaPosition.test(label) && (decoration.test(label) || decoration.test(name))) continue;
       const asset = media || player ?
         rels.get(rid(media,'embed')) || rels.get(rid(player,'link')) || rels.get(rid(player,'embed')) :
         rels.get(rid(one(pic, 'blip'),'embed'));
@@ -414,7 +513,9 @@
       if (slide?.type !== 'slide') throw Error(`第 ${i+1} 页数据不完整。`);
       const doc = await documentPart(slide.path);
       const rels = await links(slide.path);
-      const data = {...slideText(doc, i+1), notes:'', theme:'', layout:''};
+      const settings = readDesign(doc);
+      const data = {...slideText(doc, i+1, settings), notes:'', theme:'', layout:''};
+      if (settings) data.haoduDesign = settings;
       const note = Array.from(rels.values()).find(rel => rel.type === 'notesSlide');
       if (note) {
         const notes = await documentPart(note.path);

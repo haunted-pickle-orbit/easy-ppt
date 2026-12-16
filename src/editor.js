@@ -7,8 +7,15 @@ window.Editor = (() => {
     const s=S.slides[i],scene=buildScene(s,i,S.slides.length);
     const body=scene.map(o=>{
       const at=`left:${o.x/12.8}%;top:${o.y/7.2}%;width:${o.w/12.8}%;height:${o.h/7.2}%`;
-      if(o.kind==='landscape')return `<div class="obj art" data-art="${s.theme}" style="${at}"></div>`;
-      if(o.kind==='text')return `<div class="obj stext" style="${at};color:${o.color};font-size:${o.size/12.8}cqw;text-align:${o.align};font-weight:${o.bold?700:400}"><div>${esc(o.text)}</div></div>`;
+      if(o.kind==='landscape'){
+        const {left=0,right=0,top=0}=o.crop||{},w=1-left-right;
+        return `<div class="obj art" data-art="${s.theme}" style="${at};background-size:${100/w}% ${100/(1-top)}%;background-position:${left+right?100*left/(left+right):0}% bottom"></div>`;
+      }
+      if(o.kind==='animal')return `<div class="obj figure" data-animal="${o.key}" aria-label="${Library.names[o.key]}" style="${at};background-image:var(--animal-${o.key})"></div>`;
+      const editable=live&&Object.hasOwn(Design.boxNames,o.role);
+      const mark=editable?` data-object="${o.role}" data-active="${!!S.designTab&&o.role===S.role}"`:'';
+      const handles=editable?'<i class="grip" title="拖动修改大小"></i>':'';
+      if(o.kind==='text')return `<div class="obj stext"${mark} style="${at};color:${o.color};font-size:${o.size/12.8}cqw;font-family:'${o.font}',sans-serif;text-align:${o.align};font-weight:${o.bold?700:400}"><div>${esc(o.text)}</div>${handles}</div>`;
       if(o.kind==='media'){
         const m=s.media, url=Disk.getUrl(m.file);
         let inside='';
@@ -16,7 +23,7 @@ window.Editor = (() => {
         else if(!live||m.unreadable)inside=icon(m.type==='audio'?'Volume2':'CirclePlay',26);
         else if(m.type==='audio')inside=`<audio preload="metadata" controls src="${url}"></audio>`;
         else inside=`<video preload="metadata" playsinline controls src="${url}"></video>`;
-        return `<div class="obj medium ${m.type}" style="${at}">${inside}</div>`;
+        return `<div class="obj medium ${m.type}"${mark} style="${at}">${inside}${editable?'<i class="mover">拖动素材</i>':''}${handles}</div>`;
       }
       return `<div class="obj" style="${at};background:${o.fill};border-radius:${(o.radius||0)/12.8}cqw"></div>`;
     }).join('');
@@ -45,12 +52,13 @@ window.Editor = (() => {
     const s=slide(),n=S.slides.length;
     return `<div class="studio">
       <div class="tools"><div class="row">
-        ${btn('revise',S.ctx.grade?'调整选课':'新建课件','ArrowLeft','plain')}
+        ${btn('revise',S.ctx.eventId?'调整活动':S.ctx.grade?'调整选课':'新建课件','ArrowLeft','plain')}
         <h1 tabindex="-1" title="${esc(S.ctx.title)}">${esc(S.ctx.title)}</h1></div>
         <div class="row actions">${btn('draft','保存草稿','Save','plain')}${btn('play','放映','Play','plain')}${btn('export','导出 PPT','Download','primary')}</div></div>
       <div class="desk">
         <aside class="strip"><div class="pages" id="pages">${thumbs()}</div>${btn('addPage','加一页','Plus','plain')}</aside>
         <article>
+          <div class="canvasbar">${btn('extra','加文字框','Plus','link')}${btn('clone','复制本页','FilePlus2','link')}<small>拖动文字可移位，拖右下角可缩放</small></div>
           ${preview()}
           <div class="bar row between">
             <div class="row">${ib('earlier','前移一页','ArrowUp',!S.index)}${ib('later','后移一页','ArrowDown',S.index===n-1)}
@@ -62,19 +70,26 @@ window.Editor = (() => {
           ${mediaPanel()}
         </article>
         <aside class="edit">
-          <div class="row between"><strong>编辑第 ${S.index+1} 页</strong>${S.ctx.grade?btn('graph','选课依据','Network','link'):''}</div>
-          ${[['title','标题',1],['subtitle','引导语',2],['body','正文',4],['notes','教师备注',4]].map(([k,l,rows])=>
-            `<label class="field">${l}${k==='notes'?'<small>仅老师可见，不在放映画面显示</small>':''}
-             <textarea data-edit="${k}" rows="${rows}" spellcheck="false">${esc(s[k]||'')}</textarea></label>`).join('')}
-          <label class="field">整套课件风格<select id="editTheme">${Object.entries(styles).map(([key,[name]])=>`<option value="${key}" ${key===s.theme?'selected':''}>${name}</option>`).join('')}</select></label>
+          ${Design.tabHeader()}
+          ${S.designTab?Design.panel():contentPanel(s)}
         </aside>
       </div>
     </div>`;
   }
+  function contentPanel(s){
+    const extra=(s.extras||[]).map((t,i)=>['extra'+i,'文字框 '+(i+1),2,t]);
+    return `<div class="row between"><strong>编辑第 ${S.index+1} 页</strong>${S.ctx.grade?btn('graph','选课依据','Network','link'):''}</div>
+    ${[['title','标题',1],['subtitle','引导语',2],['body','正文',4],...extra,['notes','教师备注',4]].map(([k,l,rows,text])=>
+      `<label class="field">${l}${k==='notes'?'<small>不在放映画面显示，导出后会写入备注</small>':''}
+      <textarea data-edit="${k}" rows="${rows}" spellcheck="false" maxlength="20000">${esc(text??s[k]??'')}</textarea></label>`).join('')}
+      <label class="field">本页模板<select data-design="theme">${Object.entries(styles).map(([key,[name]])=>`<option value="${key}" ${key===s.theme?'selected':''}>${name} · ${themeUsage[key]}</option>`).join('')}</select></label>`;
+  }
   function checkSize(){
     const items=buildScene(slide(),S.index,S.slides.length).filter(o=>o.kind==='text'&&o.role!=='page');
     const small=items.some(o=>o.size<25),over=items.some(o=>o.overflow);
-    $('#sizeNotice').textContent=over?'文字超出了页面，请删减或分到下一页。':small?'本页字较小，建议精简内容或增加一页。':'';
+    const boxes=buildScene(slide(),S.index,S.slides.length).filter(o=>o.kind==='text'||o.kind==='media');
+    const overlap=boxes.some((a,i)=>boxes.slice(i+1).some(b=>Math.min(a.x+a.w,b.x+b.w)>Math.max(a.x,b.x)+3&&Math.min(a.y+a.h,b.y+b.h)>Math.max(a.y,b.y)+3));
+    $('#sizeNotice').textContent=over?'文字超出了页面，请删减或分到下一页。':overlap?'部分元素的边框重叠，请检查位置或恢复自动排版。':small?'本页字较小，建议精简内容或增加一页。':items.some(o=>o.shrunk)?'字号已按文字框大小自动缩小。拉大文字框可恢复。':'';
   }
   function after(){
     bindArt();
@@ -82,7 +97,7 @@ window.Editor = (() => {
     checkSize();
   }
   function updateText(node){
-    slide()[node.dataset.edit]=node.value.slice(0,20000);
+    Design.setText(slide(),node.dataset.edit,node.value.slice(0,20000));
     $('#preview').outerHTML=preview();
     $('.current .slide').outerHTML=canvasAt(S.index,false);
     bindArt();checkSize();changed();
@@ -93,13 +108,13 @@ window.Editor = (() => {
     if(s.media&&!confirm('用新素材替换第 '+(i+1)+' 页的“'+s.media.name+'”？'))return;
     if(Disk.totalBytes(S.slides)-(s.media?.file.size||0)+file.size>Disk.MAX)throw Error('整套课件的媒体合计请控制在 90 MB 内。');
     const m=await Disk.media(file,position);
-    s.media=m;Disk.gc(S.slides);
+    s.media=m;Design.auto(s);Disk.gc(S.slides);
     S.index=i;S.pos=position;changed();paint();
     notify(typeName[m.type]+'已插入第 '+(i+1)+' 页'+positions[position]+'。');
   }
   function page(i){
     if(i<0||i>=S.slides.length)return;
-    S.index=i;S.pos=slide().media?.position||'right';paint();
+    S.index=i;S.role='title';S.pos=slide().media?.position||'right';paint();
   }
   function present(){
     const d=$('#modal');
@@ -136,19 +151,20 @@ window.Editor = (() => {
         slides.splice(i,1);Disk.gc(slides);changed();return page(Math.min(i,slides.length-1));
       case 'addMedia':return $('#addmedia').click();
       case 'removeMedia':
-        if(confirm('移除本页的素材？')){delete slide().media;Disk.gc(slides);changed();paint()}
+        if(confirm('移除本页的素材？')){delete slide().media;Design.auto(slide());Disk.gc(slides);changed();paint()}
         return;
       case 'position':
-        S.pos=v;if(slide().media){slide().media.position=v;changed()}return paint();
+        S.pos=v;if(slide().media){slide().media.position=v;Design.auto(slide());changed()}return paint();
       case 'draft':
-        await Disk.draft(slides,S.original);S.dirty=false;return notify('已生成 .haodu 草稿，下次可用“导入课件”继续修改。');
+        await Disk.draft(slides,S.original);S.dirty=false;Recovery.save();return notify('已生成 .haodu 草稿，下次可用“导入课件”继续修改。');
       case 'export':{
         const j=slides.findIndex((s,index)=>buildScene(s,index,slides.length).some(o=>o.overflow));
         if(j>=0){page(j);throw Error('第 '+(j+1)+' 页的文字放不下，请拆分或精简后再导出。')}
         const name=Disk.cleanName(slides[0].title||S.ctx.title);
         const blob=await PPT.exportDeck(slides,{title:name});
-        Disk.save(blob,name+'.pptx');S.dirty=false;notify('已生成“'+name+'.pptx”，可在浏览器的下载记录里找到。');return;
+        Disk.save(blob,name+'.pptx');notify('已生成“'+name+'.pptx”，可在浏览器的下载记录里找到。');return;
       }
+      default:return Design.act(a,v);
     }
   }
   return {render,after,updateText,insert,act,advance};

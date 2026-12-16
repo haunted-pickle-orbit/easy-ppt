@@ -1,0 +1,51 @@
+#localSave{font:14px "Microsoft YaHei",sans-serif;gap:7px;color:#44634e}
+#localSave:before{content:"";width:8px;height:8px;background:#4e9561;border-radius:50%}
+#localSave:is([data-save-state=failed],[data-save-state=conflict]){color:#a23723}
+#localSave:not([data-save-state=saved]):before{background:currentColor}
+.pairBox{display:grid;grid-template-columns:1.18fr 1fr;gap:20px;align-items:center;margin:9px 0 20px}
+.pickers,.figureOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pickers button{border-radius:12px;padding:9px;border:1px solid #b8cbbd;background:#fff;min-height:78px;justify-content:flex-start;text-align:left;gap:10px;color:#587162;font:15px/1.5 "Microsoft YaHei",sans-serif}
+.pickers button:hover,.animalTile:hover{background:#eff6eb;border-color:#47794e}
+.pickers strong{font-size:18px;display:block;color:var(--pine)}
+.pickers svg{margin-left:auto}
+.pickers .animalThumb,.sceneThumb{display:grid;width:43%;height:61px;border-radius:7px;place-items:center;background-color:#fbf6ef;overflow:hidden}
+.sceneThumb{background-size:cover;background-position:50% 100%}
+.animalThumb i,.animalTile i,.figure{display:block;background-size:contain;background-position:center;background-repeat:no-repeat}
+.animalThumb i{height:90%;width:94%}
+i.noAnimal{width:32px;height:32px;border:1px solid #acb8a9;border-radius:50%;background:linear-gradient(-45deg,transparent 48%,#acb8a9 49% 51%,transparent 52%)}
+.why small{display:block;color:#526454;margin-top:4px}
+.why b{font-size:16px}
+dialog.library{width:min(1010px,94vw)}
+.library .dialogtop{margin-bottom:8px}
+.library .themes{margin-top:22px}
+.animals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.animalTile{display:flex;flex-direction:column;gap:5px;min-height:114px;font-size:17px;background:#fff;border:1px solid #ccd7c8;border-radius:12px;padding:10px 0}
+.animalTile i:not(.noAnimal){width:95%;height:70px}
+.animalTile small{color:#3e7846;font-size:12px;line-height:1.2}
+.animalTile.chosen,.swatch.chosen{border:2px solid #307953;background-color:#edf6e9}
+.figureOptions label{display:flex;align-items:center;gap:6px;font-size:14px}
+.figureOptions select{padding:5px;width:auto;flex:1}
+.designPanel .pickers{gap:7px}
+.partners{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.partners button[data-v]{font-size:14px;gap:5px;border-radius:7px;padding:5px 8px;background:#edf3e9}
+.designPanel .pickers button{font-size:12px;padding:5px;gap:5px;min-height:57px}
+.designPanel .pickers strong{font-size:14px;white-space:nowrap}
+.designPanel .pickers svg{display:none}
+.designPanel .pickers .animalThumb,.designPanel .sceneThumb{height:46px}
+.designPanel .coords input{font-size:14px;min-width:0;width:100%}
+@media(max-width:900px){
+  .pairBox{grid-template-columns:1fr;gap:8px}
+  .animals{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .topactions{gap:15px}
+}
+@media(max-width:700px){
+  .animals{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .pickers button{font-size:13px;padding:6px;gap:6px;min-height:62px}
+  .pickers strong{font-size:15px}
+  .pickers svg{display:none}
+  .pickers .animalThumb,.sceneThumb{height:51px}
+  #localSave{font-size:12px;position:absolute;top:58px;right:4vw;min-height:22px;z-index:2}
+  .steps{margin-top:29px}
+  .studio,.activityList,.eventForm{padding-top:25px}
+  .topactions button#localSave:before{height:6px;width:6px}
+}

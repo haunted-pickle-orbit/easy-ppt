@@ -5,7 +5,8 @@ global.window=global;
 require(root+'/data/textbooks.js');
 require(root+'/src/lesson.js');
 require(root+'/src/graph.js');
-const themes=['indigo','bamboo','peach','lake','sunrise','ink'];
+const themes=['indigo','bamboo','peach','lake','sunrise','ink','autumn','snow','sea','festival',
+  'gala','party','lion','moon','national','pledge','history','service','watch','river','meadow','paper','science','campus','forest','study','space'];
 const len=s=>Array.from(s).length;
 let decks=0;
 const problems=new Set(), originals=new Set(), activities=new Set(), bodies=new Set();
@@ -44,7 +45,7 @@ for(const ctx of Graph.rows) {
   for(const count of [4,5,6]) {
     const c={...ctx,count};
     test(c);
-    for(const goal of Lesson.goals(c)) test({...c,goal,theme:themes[(ctx.grade+count)%6]});
+    for(const goal of Lesson.goals(c)) test({...c,goal,theme:themes[(ctx.grade+count)%themes.length]});
     test({...c,goal:'在句子中圈出动作',excerpt:'春水托住一片小叶子。'});
   }
 }
@@ -66,6 +67,57 @@ assert.equal(Lesson.describe({title:'曹冲称象',grade:2}).kind,'story');
 assert.notDeepEqual(Lesson.goals({title:'绝句',grade:2}),Lesson.goals({title:'绝句',grade:3}));
 assert.equal(Lesson.describe({title:'绝句',grade:6}).matched,false);
 assert.equal(Lesson.generate({title:'秋天',grade:1,theme:'peach',count:4})[0].theme,'peach');
+const recommendations = {
+  autumn:['秋天','秋天的雨','山行','铺满金色巴掌的水泥道','听听，秋的声音'],
+  snow:['雪地里的小画家','雪孩子','江雪','白桦','雪梅','第一场雪','稚子弄冰'],
+  sea:['海上日出','观潮','富饶的西沙群岛','浪花','海滨小城','海底世界','精卫填海','海的女儿'],
+  festival:['元日','传统节日','腊八粥','北京的春节'],
+  indigo:['枫桥夜泊','山居秋暝','静夜思'],
+  bamboo:['春夏秋冬','日月潭'],
+  ink:['清明','寒食'],
+  lake:['小蝌蚪找妈妈','荷花','小池'],
+  sunrise:['乡下人家','田家四季歌'],
+  peach:['开满鲜花的小路','找春天'],
+  watch:['表里的生物'],river:['小马过河','小公鸡和小鸭子','小虾','鹿角和鹿腿'],
+  meadow:['草原','花牛歌','金色的草地','牧场之国'],
+  science:['飞向蓝天的恐龙','琥珀','昆虫备忘录'],space:['宇宙生命之谜','太空生活趣事多'],
+  paper:['天地人','宝葫芦的秘密（节选）','桂花雨','匆匆'],
+  forest:['猎人海力布','树和喜鹊'],study:['田忌赛马','司马光','学弈'],
+  campus:['大青树下的小学','操场上'],moon:['十五夜望月'],
+  national:['开国大典'],history:['七律·长征'],service:['雷锋叔叔，你在哪里']
+};
+for(const [theme,titles] of Object.entries(recommendations)) for(const title of titles){
+  const matches=Graph.rows.filter(row=>row.title===title);
+  assert.ok(matches.length,'课文未收录 '+title);
+  for(const row of matches){
+    assert.equal(Lesson.recommend(row),theme,title);
+    assert.equal(Lesson.describe(row).theme,theme,title);
+    assert.ok(Lesson.generate(row).every(s=>s.theme===theme),title);
+    assert.ok(Graph.neighbours(row.id).some(n=>n.type==='风格'&&n.label===theme),title);
+  }
+}
+for(const theme of themes) for(const count of [4,5,6]){
+  const ctx={title:'秋天',grade:1,theme,count};
+  assert.ok(Lesson.generate(ctx).every(s=>s.theme===theme),'手选风格 '+theme);
+}
+assert.deepEqual(new Set(Graph.rows.map(r=>Lesson.recommend(r))),new Set(Object.keys(recommendations)));
+for(const ctx of Graph.rows){
+  assert.ok(Lesson.reason(ctx).length>0);
+  assert.equal(Lesson.recommend(ctx)==='watch',ctx.title==='表里的生物');
+  assert.notEqual(Lesson.reason(ctx),'用素笺衬托文字，让学生从课文中想象场景。',ctx.title);
+}
+for(const kind of ['story','life','literacy','culture'])assert.equal(Lesson.recommend({title:'一个新故事',kind}),'paper');
+for(const ctx of Graph.rows.filter(r=>r.title==='表里的生物')){
+  const deck=Lesson.generate({...ctx,count:4});
+  assert.ok(Lesson.describe(ctx).matched);
+  assert.ok(deck.some(s=>s.body.includes('齿轮')&&s.body.includes('小蝎子')));
+}
+assert.equal(Lesson.recommend({title:'《表里的生物》'}),'watch');
+assert.equal(Lesson.recommend({title:'《一匹出色的马》'}),'meadow');
+for(const [title,t] of [['《秋日的枫林》','autumn'],['冬日松林','snow'],['海边的清晨','sea'],['元宵灯会','festival']]){
+  assert.equal(Lesson.recommend({title,kind:'life'}),t);
+}
+assert.ok(Lesson.generate({title:'海上日出',theme:'invalid'}).every(s=>s.theme==='sea'));
 const long = {title:'新课',grade:6,goal:'甲'.repeat(44),focus:'乙'.repeat(42),excerpt:'丙'.repeat(5000),count:6};
 const deck=Lesson.generate(long);
 assert.ok(deck[0].notes.includes(long.goal) && deck[0].notes.includes(long.focus));

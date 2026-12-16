@@ -1,30 +1,44 @@
 # 昊好读
 
-给小学语文老师的离线课件工具。选一篇课文，做一份 4 至 6 页的短课件。无需安装、注册、联网或配置 AI，导出的 PowerPoint 文件可以继续编辑。
+给小学语文老师的免费离线课件工具。选一篇课文或一次班级活动，做一份 4 至 6 页的短课件。无需注册、联网或配置 AI，导出的 PowerPoint 文件可以继续编辑。
 
-[下载昊好读（单文件）](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) · [下载压缩包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-offline.zip) · [查看发布版本](https://github.com/haunted-pickle-orbit/easy-ppt/releases)
+[Windows 安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Setup.exe) · [免安装压缩包和示例](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-offline.zip) · [单文件](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) · [发布版本](https://github.com/haunted-pickle-orbit/easy-ppt/releases)
 
 ## 第一次使用
 
-1. 在电脑上下载单文件，双击用 Edge 或 Chrome 打开。压缩包内的文件名为“昊好读.html”，请先解压。
+1. Windows 电脑双击安装包，点击“立即安装”再选“开始备课”，以后从桌面打开。安装包尚未数字签名。学校电脑限制安装时，可下载免安装压缩包，全部解压后用 Edge 或 Chrome 打开“昊好读.html”。[安装、更新与卸载](installer/README.md)
 2. 依次选年级、上下册、单元和课文。知道课名时，点“直接搜索课文”，例如输入“荷花”。如果版本不同，可在选课文时手动填写课名。
 3. 核对推荐的教学目标、课堂问题和插画风格。想让学生读一段原文，可在“补充课文片段或课堂材料”里粘贴。选 4、5 或 6 页，默认 5 页。
 4. 点左边的缩略图切换页面。在编辑栏修改文字和教师备注。把本机音频、视频或图片拖到预览的左边、右边或下方，文字会自动避让。也可以先选位置，再点素材栏选择文件。
 5. 点击“放映”，用方向键翻页，Esc 退出。用“导出 PPT”生成可编辑的 .pptx。要保留完整的编辑状态，请另存 .haodu 草稿，下次从“导入课件”打开。
+
+## 动物和环境可以分开选择
+
+在“主题”步骤或编辑器的“页面设计”中打开动物库、环境库。18 种动物插图可搭配 27 种环境和主题（含素笺留白）。例如《小马过河》选择小马和河岸，还可以把某一页换成老牛或松鼠。《表里的生物》用怀表和齿轮引导观察。自填课题按课名里的明确线索匹配，无法确定时保留空白，老师可以自己选。
+
+每页可以单独更换动物、环境、版式或字体，调节动物大小和位置。“添加同伴”可以让同一页出现最多三种动物，大小关系仅作示意。选“组合应用到全部页”可以统一整套课件。文字框可拖动、缩放、增加或删除。视频和大图优先使用图文排版，背景插画暂时隐藏。导出的 PPTX 中动物是独立图片，能单独移动。外部软件调整的坐标不会同步到昊好读的设计记录。
+
+## 节日与班会
+
+首页有 9 套活动流程。元旦和春节晚会各两套，另有中秋、国庆、小学生宣誓、党史资料共读和致敬军人。可填班级、节目单、学校确认的宣誓原文或已核对的事迹材料。材料过长时会提示，请检查投影内容和教师备注。
+
+## 本机自动保存
+
+页面上方显示“已自动保存”后，从同一电脑、同一浏览器、原入口重新打开，可继续上次选课或编辑，包括当前页、修改、排版和素材。程序仅保留最近一次进度。重新生成或导入另一份课件前，请先点“保存草稿”备份。清理浏览器数据、无痕模式、空间不足、更换浏览器或移动文件可能影响恢复。共用电脑上可点击顶部的保存状态，清除本机进度和缓存素材。
 
 ## 教材与课堂设计
 
 [教材目录及逐册来源](data/README.md)覆盖统编小学语文六三制 12 册、94 个单元、366 个主要学习条目，组合课可分篇选择。四至六年级下册参考旧版。语文园地、习作等栏目未全部收录。请核对手边教材，尤其是调整过册次的同名课文。
 
 - 知识图谱按年级、册次、单元、篇目、课型、问题、目标和风格建立联系。点“查看选课依据”可查看路径、目录来源、教学设计类型和相近课文。
-- 45 个条目配有专门设计的活动，其余由年级、课型和每篇的教学问题组合练习。系统使用本地规则与精确课题匹配，未接入生成式模型。插画为主题装饰，教学建议不代表教材原文或标准答案。
+- 47 个条目配有专门设计的活动，其余由年级、课型和每篇的教学问题组合练习。系统使用本地规则与精确课题匹配，未接入生成式模型。插画和教学建议请老师核对，不能当作教材原文或标准答案。
 - 朗读材料从老师粘贴的片段中选取。核对节选、提问和难度后再上课。无本地模型、云端服务或使用额度。只有主动打开资料来源链接才需要联网。
 
 ## 文件范围
 
 - 支持本地 MP4（推荐 H.264）、MP3、WAV、M4A、PNG、JPEG、GIF。每页一个素材，可换位置、替换或删除。单个不超过 60 MB，草稿素材合计不超过 90 MB。素材会嵌入导出文件。不同教室电脑的解码能力有差别，请先试播。
 - 外部 .pptx 导入后重新排版，提取文字、教师备注和每页至多一份素材，优先音视频。不会完整还原母版、复杂图表、动画或外链媒体。文件上限 100 MB，最多处理前 80 页。旧版 .ppt 请先另存为 .pptx。
-- 草稿和导出的 PPT 可能包含老师补充的材料、备注和媒体。文件只保存在本机，请按需分享。刷新或关闭窗口前请先保存草稿。
+- 草稿和导出的 PPT 可能包含老师补充的材料、备注和媒体。文件只保存在本机，请按需分享。
 
 ## 从源码构建
 
@@ -33,12 +47,15 @@
 ```sh
 node build.mjs
 node tests/lessons.cjs
+node tests/events.cjs
 ```
 
 打开生成的“昊好读.html”即可使用。开发者可以在浏览器中打开 [PPTX 往返测试](tests/powerpoint.html)。若本机已有 Playwright 和 Edge，运行 `node tests/workflow.cjs` 验证断网选课、编辑与排版。可在命令后加输出目录保存截图及《荷花》五页样例。测试用例只使用模拟素材。
 
 - [教材目录](data/textbooks.js)与[知识关系](src/graph.js)
-- [教学活动规则](src/lesson.js)与[页面布局](src/scene.js)
+- [教学活动规则](src/lesson.js)、[动物和环境](src/library.js)、[页面布局](src/scene.js)与[自动保存](src/recovery.js)
 - [PPTX 读写](src/powerpoint.js)与[本地素材](src/io.js)
 
-离线包包含 [JSZip 3.10.1](https://github.com/Stuk/jszip)（[MIT 许可](vendor/JSZip-LICENSE.md)）和 [Lucide](https://github.com/lucide-icons/lucide) 图标子集（[许可说明](vendor/Lucide-LICENSE.txt)）。六套水彩风格插画由图像生成工具制作。
+可用 Playwright 和 Edge 分别运行 `node tests/design.cjs`、`node tests/library.cjs` 和 `node tests/autosave.cjs` 验证编辑、插画组合、文件回读和重启恢复。
+
+离线包包含 [JSZip 3.10.1](https://github.com/Stuk/jszip)（[MIT 许可](vendor/JSZip-LICENSE.md)）和 [Lucide](https://github.com/lucide-icons/lucide) 图标子集（[许可说明](vendor/Lucide-LICENSE.txt)）。水彩插画由图像生成工具制作。

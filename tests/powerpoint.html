@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="UTF-8">
 <title>昊好读 · PPTX 离线往返测试</title>
-<p id="status">正在验证文字、备注、图片、音频和页序……</p>
+<p id="status">正在验证文字、备注、动物图层、图片、音频和页序……</p>
 <a hidden id="download" download="课件往返测试.pptx">下载测试文件，在放映模式点击扬声器试听</a>
 <script src="../vendor/jszip.min.js"></script>
 <script src="../src/powerpoint.js"></script>
@@ -20,7 +20,7 @@ function wav() {
   return new File([bytes], '试听.wav', {type:'audio/wav'});
 }
 window.buildScene = slide => {
-  const text = (role, x, y, size) => ({kind:'text',role,text:slide[role],x,y,w:610,h:130,size,color:'#163F32',bold:role==='title'});
+  const text = (role, x, y, size, font) => ({kind:'text',role,text:slide[role],x,y,w:610,h:130,size,color:'#163F32',font,bold:role==='title'});
   const x = slide.media?.position === 'left' ? 600 : 80;
   const items = [
     {kind:'rect',x:0,y:0,w:1280,h:720,fill:'#FFF8E7'},
@@ -28,9 +28,18 @@ window.buildScene = slide => {
     {kind:'ellipse',x:80,y:70,w:38,h:38,fill:'#12796B'},
     {kind:'path',x:86,y:76,w:26,h:26,points:[[0,13],[13,0],[26,13],[13,26]],fill:'#FFFFFF'},
     {kind:'landscape',x:1180,y:70,w:48,h:48},
-    text('title', x, 80, 55),text('subtitle', x, 180, 36),text('body', x, 290, 31),
+    text('title', x, 80, 55,'楷体'),text('subtitle', x, 180, 36,'黑体'),text('body', x, 290, 31,'宋体'),
     {kind:'text',text:'装饰文本',x:63,y:615,w:130,h:42,size:20,color:'#345678',align:'center',rotate:3},
   ];
+  // Reverse stacking order deliberately: import order is the numeric frame ID.
+  for (let i = (slide.extras?.length || 0) - 1; i >= 0; i--) {
+    const role='extra'+i;
+    items.push({kind:'text', role, x:780,y:92+i*67,w:366,h:63,size:22,color:'#163F32',
+      text:slide.extras[i].replace('自动折行','自动\n折行'), ...slide.design?.boxes?.[role]});
+  }
+  const {animal,animalSide,animalSize} = slide.design;
+  if (animal !== 'none') items.push({kind:'animal',key:animal,src:ANIMALS[animal],
+    x:animalSide==='left'?65:1160,y:575,w:animalSize,h:animalSize*45/80});
   if (slide.media) {
     const bottom = slide.media.position === 'bottom';
     items.push({kind:'media',x:bottom?440:x===80?730:80,y:bottom?445:220,w:400,h:225});
@@ -45,19 +54,40 @@ async function roundTrip(video) {
   ctx.fillStyle='#DDBB66'; ctx.fillRect(0, 0, 80, 45);
   window.SCENERY = canvas.toDataURL('image/png');
   const image = new File([await new Promise(resolve => canvas.toBlob(resolve))], '插图.png', {type:'image/png'});
+  ctx.clearRect(0,0,80,45);
+  ctx.fillStyle='#AC6543'; ctx.fillRect(10,5,60,35);
+  window.ANIMALS = {pony:canvas.toDataURL('image/png')};
   const withMedia = (file, type, position) => ({file, name:file.name, type, position});
   const slides = [null,withMedia(wav(),'audio','bottom'),withMedia(image,'image','left'),
     video ? withMedia(video,'video','right') : null].map((media,i) => ({
       title:'示例课文 ' + (i+1), subtitle:'学一学 <看一看> & 读一读', body:'第一行\n第二行 “你好”',
+      theme:['peach','indigo','lake','ink'][i],layout:['simple','columns','reading','end'][i],
+      extras:i===0 ? ['自动折行','保留\n换行','','教室 <A> & B','读','说','写','第八个框'] : [],
+      design:{background:'#fff8e7',art:true,page:false,
+        animal:i===3 && !video?'none':'pony',animalSide:i%2?'left':'right',animalSize:80+i*8,boxes:i ? {} :
+        {extra7:{x:790,y:560,w:344,h:60,size:26,font:'黑体',align:'right',color:'#315449',bold:true}}},
       notes:'教师备注\n第 ' + (i+1) + ' 页', media,
     }));
+  slides[0].design.unused='不要写入设计数据';
+  slides[0].design.boxes.extra7.caption='不要写入设计数据';
   const blob = await PPT.exportDeck(slides);
   const result = await PPT.importDeck(blob);
   assert(result.length===4 && result.warnings.length===0, '页数或警告异常');
   for (const [i, s] of result.entries()) {
     for (const key of ['title','subtitle','body','notes']) assert(s[key]===slides[i][key], '文字有差异 ' + key);
+    assert(JSON.stringify(s.extras)===JSON.stringify(slides[i].extras),'补充框内容或顺序有误');
+    const hd=s.haoduDesign;
+    assert(hd?.theme===slides[i].theme && hd.layout===slides[i].layout,'每页样式或版式不一致');
+    assert(hd.design.background==='#fff8e7' && hd.design.art && !hd.design.page,'背景设置不一致');
+    for(const key of ['animal','animalSide','animalSize']) assert(hd.design[key]===slides[i].design[key],'动物设置有差异 '+key);
+    if(!i){
+      const box=hd.design.boxes.extra7;
+      for(const [key,v] of Object.entries(slides[i].design.boxes.extra7)) {
+        if (key!=='caption') assert(box[key]===v,'补充框样式有差异 '+key);
+      }
+    }
     const original = slides[i].media;
-    assert(Boolean(s.media) === Boolean(original), '不应将背景图当成导入素材');
+    assert(Boolean(s.media) === Boolean(original), '不应将背景图或动物图层当成导入素材');
     if (!original) continue;
     assert(original.position===s.media.position && original.type===s.media.type, '媒体位置或类型改变');
     const a = new Uint8Array(await original.file.arrayBuffer()), b = new Uint8Array(await s.media.file.arrayBuffer());
@@ -70,16 +100,54 @@ async function roundTrip(video) {
   const sound = await zip.file('ppt/slides/slide2.xml').async('string');
   assert(sound.includes('<p:audio>') && sound.includes('<p14:media') && sound.includes('ppaction://media'), '音频播放关系缺失');
   assert(sound.includes('x="4191000" y="4238625"'), '媒体坐标有误');
+  for(const i of (video ? [2,4] : [2])){
+    const source=await zip.file('ppt/slides/slide'+i+'.xml').async('string');
+    const doc=new DOMParser().parseFromString(source,'application/xml');
+    const tree=Array.from(doc.documentElement.children).map(x=>x.localName);
+    assert(tree.join(' ')==='cSld clrMapOvr timing extLst','扩展必须位于放映时序之后');
+    const one=tag=>doc.getElementsByTagNameNS('*',tag)[0];
+    assert(one('spTgt').getAttribute('spid')===one('media').closest('pic').getElementsByTagNameNS('*','cNvPr')[0].getAttribute('id'),
+      '媒体时序引用了错误的对象');
+  }
+  const first='ppt/slides/slide1.xml', firstXML=await zip.file(first).async('string');
+  const xml = text => new DOMParser().parseFromString(text,'application/xml');
+  const get = (node,tag) => node.getElementsByTagNameNS('*',tag)[0];
+  const pics = [...xml(firstXML).getElementsByTagNameNS('*','pic')];
+  const animal = pics.find(pic=>get(pic,'cNvPr').getAttribute('name')==='EasyPPT:animal:pony');
+  assert(pics.length===2 && animal && animal.parentNode.localName==='spTree','动物与背景应分别成为独立图片');
+  const off=get(animal,'off'), size=get(animal,'ext');
+  assert(+off.getAttribute('x')===1160*9525 && +off.getAttribute('y')===575*9525 &&
+    +size.getAttribute('cx')===80*9525 && +size.getAttribute('cy')===45*9525,'动物图片位置或尺寸有误');
+  const rid=get(animal,'blip').getAttribute('r:embed');
+  const rels=xml(await zip.file('ppt/slides/_rels/slide1.xml.rels').async('string'));
+  const target=rels.querySelector('[Id="'+rid+'"]').getAttribute('Target');
+  const png=await zip.file('ppt/'+target.replace(/^\.\.\//,'')).async('base64');
+  assert('data:image/png;base64,'+png===ANIMALS.pony,'动物透明 PNG 内容变化');
+  if (!video) assert(!(await zip.file('ppt/slides/slide4.xml').async('string')).includes('EasyPPT:animal:'),'关闭动物后仍然导出了图片');
+  assert(!firstXML.includes('不要写入设计数据') && firstXML.includes('<a:br>'),'设计元数据或自动折行异常');
+  for(const face of ['微软雅黑','楷体','宋体','黑体'])
+    assert(firstXML.includes('<a:ea typeface="'+face+'"/>') && firstXML.includes('<a:latin typeface="'+face+'"/>'),'字体缺失 '+face);
   const path='ppt/presentation.xml';
   zip.file(path,(await zip.file(path).async('string')).replace(/(<p:sldId [^>]+>)(<p:sldId [^>]+>)/,'$2$1'));
   const reordered = await PPT.importDeck(await zip.generateAsync({type:'blob'}));
   assert(reordered[0].title===slides[1].title && reordered[1].title===slides[0].title,'页序应从演示文稿的关系表取得');
+  assert(reordered[1].haoduDesign.theme==='peach' && reordered[1].extras[7]==='第八个框','重新排序后数据应跟随幻灯片');
+  // Simulate a name-only legacy background, a renamed animal and a renamed user picture.
+  zip.file(first,firstXML.replace(/<p:extLst>.*?<\/p:extLst>/s,'')
+    .replace(' title="EasyPPT:landscape"','').replace('name="EasyPPT:animal:pony"','name="图片 3"'));
+  const third='ppt/slides/slide3.xml';
+  zip.file(third,(await zip.file(third).async('string')).replace('name="插图.png"','name="EasyPPT:animal:pony"'));
+  zip.file('ppt/slides/slide2.xml',sound.replace(/settings="[^"]*"/,'settings="bad JSON"'));
+  const external=await PPT.importDeck(await zip.generateAsync({type:'blob'}));
+  assert(external.slice(0,2).every(s=>!Object.hasOwn(s,'haoduDesign')),'扩展缺失或损坏不应读取为自制页面');
+  assert(external[0].media.type==='audio' && external[1].body===slides[0].body,'普通课件导入失败');
+  assert(!external.warnings.length && !external[1].media && external[2].media?.position==='left','旧版背景、重命名动物或普通图片识别有误');
   return blob;
 }
 roundTrip().then(blob => {
   const link = document.getElementById('download');
   link.href = URL.createObjectURL(blob); link.hidden = false;
-  document.getElementById('status').textContent = '通过 · 4 页课件的文字、备注、音频、图片、位置及页序均正常。';
+  document.getElementById('status').textContent = '通过 · 文字、样式、补充框、动物图层、备注、媒体、位置和页序均正常。';
 }).catch(error => {
   document.getElementById('status').textContent = '失败 · ' + error.message;
   console.error(error);

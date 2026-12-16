@@ -51,7 +51,7 @@ window.Disk = (() => {
     });
     return result;
   }
-  const fields=['grade','term','unitIndex','unit','title','kind','focus','id','goal','theme','excerpt','count','edition','group'];
+  const fields=['grade','term','unitIndex','unit','title','kind','focus','id','goal','theme','excerpt','count','edition','group','eventId','host','animal'];
   function context(ctx) {
     const copy={};
     for(const k of fields){
@@ -80,13 +80,13 @@ window.Disk = (() => {
       const slides=await PPT.importDeck(file);
       if(!slides.length)throw Error('没有读到幻灯片。');
       for(const [i,s] of slides.entries()){
-        s.theme='bamboo';s.layout=i?'activity':'cover';
+        Object.assign(s,Design.restore(s.haoduDesign,s.extras,i));delete s.haoduDesign;
         if(s.media){
           s.media=await media(s.media.file,s.media.position,false);
           if(s.media.unreadable)(slides.warnings??=[]).push('第 '+(i+1)+' 页媒体在本机不能预览。');
         }
       }
-      return {slides,ctx:{title:file.name.slice(0,-5),theme:'bamboo',count:slides.length}};
+      return {slides,ctx:{title:file.name.slice(0,-5),theme:slides[0].theme,count:slides.length}};
     }
     if(ext!=='haodu')throw Error('请导入 .pptx 或 .haodu 文件，老版 .ppt 请先另存为 .pptx。');
     if(file.size>135*1024*1024)throw Error('草稿过大。');
@@ -94,8 +94,11 @@ window.Disk = (() => {
     if(obj?.format!=='haodu/1'||!Array.isArray(obj.slides)||!obj.slides.length||obj.slides.length>80)throw Error('这不是可用的昊好读草稿。');
     const ctx=context(obj.ctx||{}),slides=[];
     if(!Object.hasOwn(styles,ctx.theme))ctx.theme='bamboo';
+    if(!Library.valid(ctx.animal))delete ctx.animal;
+    if(!Events.list.some(e=>e.id===ctx.eventId))delete ctx.eventId;
+    if(ctx.grade&&!Graph.book(ctx.grade,ctx.term)?.units?.[ctx.unitIndex])delete ctx.grade;
     for(const row of obj.slides){
-      const s={theme:Object.hasOwn(styles,row.theme)?row.theme:'bamboo',layout:['cover','activity','end'].includes(row.layout)?row.layout:'activity'};
+      const s=Design.restore(row,row.extras,slides.length);
       for (const k of ['title','subtitle','body','notes'])s[k]=String(row[k]||'').slice(0,20000);
       if(row.media){
         const {name,data,position}=row.media;
@@ -108,5 +111,5 @@ window.Disk = (() => {
     }
     return {slides,ctx};
   }
-  return {getUrl,gc,cleanName,save,media,draft,open,extension,totalBytes,MAX};
+  return {getUrl,gc,cleanName,save,media,draft,open,extension,totalBytes,MAX,context};
 })();

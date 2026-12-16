@@ -28,6 +28,7 @@ window.Graph = (() => {
         if(item.focus)add(id+':focus',item.focus,'引导问题',id,'提问');
         for (const goal of Lesson.goals(row)) add('goal:'+goal,goal,'目标',id,'练习');
         add('theme:'+Lesson.recommend(row), Lesson.recommend(row),'风格',id,'推荐');
+        for(const key of window.Library?.matches(row)||[])add('animal:'+key,Library.names[key],'动物',id,'出现');
       });
     });
   }
