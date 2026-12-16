@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.jpg binary
+vendor/jszip.min.js -text
+vendor/icons.js -text

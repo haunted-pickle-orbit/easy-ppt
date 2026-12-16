@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<title>昊好读 · PPTX 离线往返测试</title>
+<p id="status">正在验证文字、备注、图片、音频和页序……</p>
+<a hidden id="download" download="课件往返测试.pptx">下载测试文件，在放映模式点击扬声器试听</a>
+<script src="../vendor/jszip.min.js"></script>
+<script src="../src/powerpoint.js"></script>
+<script>
+'use strict';
+// A one-second mono tone and a flat colour patch keep this test runnable without downloads.
+function wav() {
+  const bytes = new Uint8Array(44 + 16000);
+  const dv = new DataView(bytes.buffer);
+  const put = (offset, text) => bytes.set(new TextEncoder().encode(text),offset);
+  put(0,'RIFF'); put(8,'WAVEfmt '); put(36,'data');
+  for (const [k,v] of [[4,bytes.length-8],[16,16],[24,8000],[28,16000],[40,16000]]) dv.setUint32(k,v,true);
+  for (const [k,v] of [[20,1],[22,1],[32,2],[34,16]]) dv.setUint16(k,v,true);
+  for (let t = 0; t < 8000; t++) dv.setInt16(44 + t*2, 1500*Math.sin(t*2*Math.PI*440/8000), true);
+  return new File([bytes], '试听.wav', {type:'audio/wav'});
+}
+window.buildScene = slide => {
+  const text = (role, x, y, size) => ({kind:'text',role,text:slide[role],x,y,w:610,h:130,size,color:'#163F32',bold:role==='title'});
+  const x = slide.media?.position === 'left' ? 600 : 80;
+  const items = [
+    {kind:'rect',x:0,y:0,w:1280,h:720,fill:'#FFF8E7'},
+    {kind:'rect',x:40,y:40,w:1200,h:640,radius:24,fill:'#FFFFFF'},
+    {kind:'ellipse',x:80,y:70,w:38,h:38,fill:'#12796B'},
+    {kind:'path',x:86,y:76,w:26,h:26,points:[[0,13],[13,0],[26,13],[13,26]],fill:'#FFFFFF'},
+    {kind:'landscape',x:1180,y:70,w:48,h:48},
+    text('title', x, 80, 55),text('subtitle', x, 180, 36),text('body', x, 290, 31),
+    {kind:'text',text:'装饰文本',x:63,y:615,w:130,h:42,size:20,color:'#345678',align:'center',rotate:3},
+  ];
+  if (slide.media) {
+    const bottom = slide.media.position === 'bottom';
+    items.push({kind:'media',x:bottom?440:x===80?730:80,y:bottom?445:220,w:400,h:225});
+  }
+  return items;
+};
+async function roundTrip(video) {
+  const assert = (condition, reason) => { if (!condition) throw Error(reason); };
+  const canvas = document.createElement('canvas');
+  canvas.width = 80; canvas.height = 45;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle='#DDBB66'; ctx.fillRect(0, 0, 80, 45);
+  window.SCENERY = canvas.toDataURL('image/png');
+  const image = new File([await new Promise(resolve => canvas.toBlob(resolve))], '插图.png', {type:'image/png'});
+  const withMedia = (file, type, position) => ({file, name:file.name, type, position});
+  const slides = [null,withMedia(wav(),'audio','bottom'),withMedia(image,'image','left'),
+    video ? withMedia(video,'video','right') : null].map((media,i) => ({
+      title:'示例课文 ' + (i+1), subtitle:'学一学 <看一看> & 读一读', body:'第一行\n第二行 “你好”',
+      notes:'教师备注\n第 ' + (i+1) + ' 页', media,
+    }));
+  const blob = await PPT.exportDeck(slides);
+  const result = await PPT.importDeck(blob);
+  assert(result.length===4 && result.warnings.length===0, '页数或警告异常');
+  for (const [i, s] of result.entries()) {
+    for (const key of ['title','subtitle','body','notes']) assert(s[key]===slides[i][key], '文字有差异 ' + key);
+    const original = slides[i].media;
+    assert(Boolean(s.media) === Boolean(original), '不应将背景图当成导入素材');
+    if (!original) continue;
+    assert(original.position===s.media.position && original.type===s.media.type, '媒体位置或类型改变');
+    const a = new Uint8Array(await original.file.arrayBuffer()), b = new Uint8Array(await s.media.file.arrayBuffer());
+    assert(a.length===b.length && a.every((byte,j) => byte===b[j]),'媒体内容变化');
+  }
+  const zip = await JSZip.loadAsync(blob);
+  assert(zip.file('ppt/theme/theme2.xml') &&
+    (await zip.file('ppt/notesMasters/_rels/notesMaster1.xml.rels').async('string')).includes('../theme/theme2.xml'),
+    'PowerPoint 要求备注母版使用独立的主题文件');
+  const sound = await zip.file('ppt/slides/slide2.xml').async('string');
+  assert(sound.includes('<p:audio>') && sound.includes('<p14:media') && sound.includes('ppaction://media'), '音频播放关系缺失');
+  assert(sound.includes('x="4191000" y="4238625"'), '媒体坐标有误');
+  const path='ppt/presentation.xml';
+  zip.file(path,(await zip.file(path).async('string')).replace(/(<p:sldId [^>]+>)(<p:sldId [^>]+>)/,'$2$1'));
+  const reordered = await PPT.importDeck(await zip.generateAsync({type:'blob'}));
+  assert(reordered[0].title===slides[1].title && reordered[1].title===slides[0].title,'页序应从演示文稿的关系表取得');
+  return blob;
+}
+roundTrip().then(blob => {
+  const link = document.getElementById('download');
+  link.href = URL.createObjectURL(blob); link.hidden = false;
+  document.getElementById('status').textContent = '通过 · 4 页课件的文字、备注、音频、图片、位置及页序均正常。';
+}).catch(error => {
+  document.getElementById('status').textContent = '失败 · ' + error.message;
+  console.error(error);
+});
+</script>
+</html>

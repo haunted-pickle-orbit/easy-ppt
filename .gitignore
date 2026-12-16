@@ -1,0 +1,12 @@
+/昊好读.html
+*.pptx
+*.haodu
+*.zip
+*.mp4
+*.mp3
+*.wav
+*.m4a
+node_modules/
+.DS_Store
+Thumbs.db
+~$*
