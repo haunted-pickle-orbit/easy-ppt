@@ -1,22 +1,44 @@
-# 昊好读
+# 昊好读 · 小学语文课件制作
 
-给小学语文老师的免费离线课件工具。选一篇课文或一次班级活动，做一份 4 至 6 页的短课件。无需注册、联网或配置 AI，导出的 PowerPoint 文件可以继续编辑。
+**简体中文** · [English](README.en.md)
 
-[Windows 安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Setup.exe) · [安卓安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Android.apk) · [电脑免安装压缩包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-offline.zip) · [单文件](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) · [图文说明 PDF](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Guide.pdf) · [发布版本](https://github.com/haunted-pickle-orbit/easy-ppt/releases)
+搜一篇课文，选好这节课的重点，就能得到一份带插画、课堂问题和教师备注的短课件。老师可以直接放映，也可以导出 **可编辑的 PowerPoint 文件**。免费使用，无需注册或配置 AI。
 
-![昊好读 Windows 桌面编辑器](docs/img/desktop.png)
+**[打开网页版试用](https://haunted-pickle-orbit.github.io/easy-ppt/)** · [下载离线单文件](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) · [Windows 安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Setup.exe) · [安卓安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Android.apk) · [图文说明 PDF](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Guide.pdf)
 
-## 第一次使用
+网页版为简体中文，首次打开需加载约 15 MB 的页面和内置插画。如果教室里没有网络，请提前下载离线单文件或装好应用。备课、放映和导出都能离线完成。
 
-安卓手机请从本项目的发布页下载 **Haodu-Android.apk**。若微信里打不开，点右上角用系统浏览器打开。安装后点“昊好读”，底部有首页、我的课件、素材库和设置。语音填写可用手机输入法上的麦克风。选课时多一步模板确认。点“分享”后由系统显示可以接收文件的应用，选好接收方再发送。
+## 跟着做一份《荷花》课件
 
-电脑和手机各自独立运行，无需共享局域网。自动保存留在当前设备，换设备请传送 **.haodu** 草稿。[图文说明与实机界面](docs/guide.html) · [本版验收记录](docs/verification.md)
+1. 点 **直接搜索课文**，输入“荷花”，选三年级下册第一单元的《荷花》。
+2. 看看推荐的教学目标和荷塘插画，点 **下一步，选页数**，再点 **生成 5 页课件**。手机版会多一步模板确认。
+3. 选第 2 页，把标题改成“看一看荷花的样子”。点 **放映** 看看效果，退出后点 **导出 PPT**，得到 `荷花.pptx`。
 
-1. Windows 电脑双击安装包，点击“立即安装”再选“开始备课”，以后从桌面打开。安装包尚未数字签名。学校电脑限制安装时，可下载免安装压缩包，全部解压后双击里面的“昊好读.exe”。备用的离线网页 Haodu.html 可以直接用 Edge 或 Chrome 打开。[安装、更新与卸载](installer/README.md)
-2. 依次选年级、上下册、单元和课文。知道课名时，点“直接搜索课文”，例如输入“荷花”。如果版本不同，可在选课文时手动填写课名。
-3. 核对推荐的教学目标、课堂问题和插画风格。想让学生读一段原文，可在“补充课文片段或课堂材料”里粘贴。推荐 4、5 或 6 页，默认 5 页。可自定 1 至 80 页，短于 4 页时依次取前几页，超过 6 页时在总结前补空白页。
-4. 点左边的缩略图切换页面。在编辑栏修改文字和教师备注。把本机音频、视频或图片拖到预览的左边、右边或下方，文字会自动避让。也可以先选位置，再点素材栏选择文件。
-5. 点击“放映”，用方向键翻页，Esc 退出。用“导出 PPT”生成可编辑的 .pptx。要保留完整的编辑状态，请另存 .haodu 草稿，下次从“导入课件”打开。
+![14 秒实操演示，搜索《荷花》，生成五页课件，修改第二页标题，放映并导出 PPTX](docs/showcase/lotus.gif)
+
+[《荷花》编辑界面大图](docs/showcase/lotus-editor.png) · [Windows 桌面版截图](docs/img/desktop.png) · [安卓版截图（模拟器）](docs/img/phone-editor.png) · [本版验收记录](docs/verification.md)
+
+**要换设备接着备课？** 点“保存草稿”，把 `.haodu` 文件传到另一台设备，再点“导入课件”。自动保存只留在当前设备的应用或浏览器中。
+
+## 选一个适合自己的版本
+
+| 使用场景 | 下载与打开方式 |
+| --- | --- |
+| 想放在 U 盘里带去教室 | [离线网页 Haodu.html](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu.html) 下载后用 Edge 或 Chrome 打开。 |
+| 平时在 Windows 10 或 11 电脑上备课 | [Windows 安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Setup.exe) 双击后点“立即安装”，再点“开始备课”。安装包尚未数字签名，首次使用可能需要联网安装 WebView2。 |
+| 电脑已有 WebView2，希望免安装 | [电脑免安装压缩包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-offline.zip) 全部解压后双击“昊好读.exe”，请把同一文件夹里的文件放在一起。 |
+| 在安卓手机上备课 | [安卓安装包](https://github.com/haunted-pickle-orbit/easy-ppt/releases/latest/download/Haodu-Android.apk) 适用于 Android 8.0 及以上，需较新的系统 WebView。微信内无法下载时，用右上角菜单在系统浏览器打开。 |
+
+[全部发布版本](https://github.com/haunted-pickle-orbit/easy-ppt/releases) · [安装、更新与卸载](installer/README.md) · [手机使用说明](android/README.md) · [图文说明源文件](docs/guide.html)
+
+手机上可以从底部进入首页、我的课件、素材库和设置。语音填写可用输入法上的麦克风。点“分享”后，在系统面板里选接收应用和接收人，再确认发送。手机和电脑各自独立运行，无需共享局域网。
+
+## 用自己的课文备课
+
+1. 依次选年级、上下册、单元和课文。知道课名时，点“直接搜索课文”，例如输入“荷花”。如果版本不同，可在选课文时手动填写课名。
+2. 核对推荐的教学目标、课堂问题和插画风格。想让学生读一段原文，可在“补充课文片段或课堂材料”里粘贴。推荐 4、5 或 6 页，默认 5 页。可自定 1 至 80 页，短于 4 页时依次取前几页，超过 6 页时在总结前补空白页。
+3. 点左边的缩略图切换页面。在编辑栏修改文字和教师备注。把本机音频、视频或图片拖到预览的左边、右边或下方，文字会自动避让。也可以先选位置，再点素材栏选择文件。
+4. 点击“放映”，用方向键翻页，Esc 退出。用“导出 PPT”生成可编辑的 .pptx。要保留完整的编辑状态，请另存 .haodu 草稿，下次从“导入课件”打开。
 
 ## 自由编辑
 
@@ -46,13 +68,17 @@
 
 - 知识图谱按年级、册次、单元、篇目、课型、问题、目标和风格建立联系。点“查看选课依据”可查看路径、目录来源、教学设计类型和相近课文。
 - 366 项各有原创两步活动和重难点建议，另有针对性多页设计与按年级、课型组合的通用练习。原作署名和认读示例只收录有依据的部分，缺项可在“查看选课依据”里自行补充，修改仅留在本设备。详见[逐课核查记录](data/核查记录.md)。教学建议不能作为课文原文或标准答案。
-- 朗读材料从老师粘贴的片段中选取。核对节选、提问和难度后再上课。无本地模型、云端服务或使用额度。查看外部资料、手动检查更新与下载新版本需要联网。
+- 朗读材料从老师粘贴的片段中选取。核对节选、提问和难度后再上课。课件由本机内置的教学规则生成，无需本地模型或云端 AI，没有生成次数限制。打开在线版、查看外部资料、手动检查更新与下载新版本需要联网。
 
 ## 文件范围
 
 - 支持本地 MP4（推荐 H.264）、MP3、WAV、M4A、PNG、JPEG、GIF。每页最多 12 个素材，可调整位置或删除。单个不超过 60 MB，草稿素材合计不超过 90 MB。素材会嵌入导出文件。不同教室电脑的解码能力有差别，请先试播。
 - 外部 .pptx 尽量提取文字、教师备注、文字框位置与常用样式、图片位置和音视频，每页至多 12 个素材。不会完整还原母版、复杂图表、动画或外链媒体。文件上限 100 MB，最多处理前 80 页。旧版 .ppt 请先另存为 .pptx。
 - 草稿和导出的 PPT 可能包含老师补充的材料、备注和媒体。文件只保存在本机，请按需分享。
+
+## 反馈问题
+
+如果课文册次有出入，或导出的页面在教室里显示不对，欢迎[提交问题](https://github.com/haunted-pickle-orbit/easy-ppt/issues)。请写明课名、年级册次、所用版本和操作步骤。截图前请遮住学生姓名、人像和其他个人信息。
 
 ## 从源码构建
 
